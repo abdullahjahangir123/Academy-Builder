@@ -1,0 +1,135 @@
+import { Router } from "express";
+import bcrypt from "bcryptjs";
+import { db } from "@workspace/db";
+import { usersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { authenticate, signToken, AuthRequest } from "../middlewares/auth.js";
+import { nanoid } from "../lib/nanoid.js";
+
+const router = Router();
+
+router.post("/auth/register", async (req, res) => {
+  const { name, email, password, role, referralCode } = req.body;
+  if (!name || !email || !password || !role) {
+    res.status(400).json({ error: "Missing required fields" });
+    return;
+  }
+  if (!["room_admin", "student"].includes(role)) {
+    res.status(400).json({ error: "Invalid role" });
+    return;
+  }
+
+  const existing = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
+  if (existing.length > 0) {
+    res.status(409).json({ error: "Email already registered" });
+    return;
+  }
+
+  let referredByUserId: number | undefined;
+  let referralPoints = 0;
+  if (referralCode) {
+    const referrer = await db.select().from(usersTable).where(eq(usersTable.referralCode, referralCode)).limit(1);
+    if (referrer.length > 0) {
+      referredByUserId = referrer[0].id;
+      // Give referrer 50 points
+      await db.update(usersTable).set({ points: referrer[0].points + 50 }).where(eq(usersTable.id, referrer[0].id));
+      referralPoints = 25; // New user gets 25 points
+    }
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const newReferralCode = nanoid(8).toUpperCase();
+  const status = role === "room_admin" ? "pending" : "active";
+
+  const [user] = await db.insert(usersTable).values({
+    name,
+    email,
+    passwordHash,
+    role: role as "room_admin" | "student",
+    status: status as "pending" | "active",
+    referralCode: newReferralCode,
+    referredByUserId,
+    points: referralPoints,
+  }).returning();
+
+  const token = signToken(user.id, user.role);
+  res.status(201).json({
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      avatarUrl: user.avatarUrl,
+      referralCode: user.referralCode,
+      points: user.points,
+      roomId: user.roomId,
+      createdAt: user.createdAt,
+    },
+  });
+});
+
+router.post("/auth/login", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    res.status(400).json({ error: "Missing email or password" });
+    return;
+  }
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
+  if (!user) {
+    res.status(401).json({ error: "Invalid credentials" });
+    return;
+  }
+
+  const valid = await bcrypt.compare(password, user.passwordHash);
+  if (!valid) {
+    res.status(401).json({ error: "Invalid credentials" });
+    return;
+  }
+
+  if (user.status === "rejected") {
+    res.status(403).json({ error: "Account rejected" });
+    return;
+  }
+
+  const token = signToken(user.id, user.role);
+  res.json({
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      avatarUrl: user.avatarUrl,
+      referralCode: user.referralCode,
+      points: user.points,
+      roomId: user.roomId,
+      createdAt: user.createdAt,
+    },
+  });
+});
+
+router.get("/auth/me", authenticate, async (req: AuthRequest, res) => {
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.userId!)).limit(1);
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+  res.json({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+    avatarUrl: user.avatarUrl,
+    referralCode: user.referralCode,
+    points: user.points,
+    roomId: user.roomId,
+    createdAt: user.createdAt,
+  });
+});
+
+export default router;

@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Abdullah Academy LMS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: users
+  - name: rooms
+  - name: courses
+  - name: lessons
+  - name: enrollments
+  - name: quizzes
+  - name: meetings
+  - name: attendance
+  - name: referrals
+  - name: ai
+  - name: dashboard
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,968 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── AUTH ──────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user (student or sub-admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login and receive a JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ── USERS ─────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (super-admin only)
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [super_admin, room_admin, student]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected, active]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{userId}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{userId}/approve:
+    post:
+      operationId: approveUser
+      tags: [users]
+      summary: Approve a pending sub-admin or student
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{userId}/reject:
+    post:
+      operationId: rejectUser
+      tags: [users]
+      summary: Reject a pending user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ── ROOMS ─────────────────────────────────────────────────────────────────
+  /rooms:
+    get:
+      operationId: listRooms
+      tags: [rooms]
+      summary: List all academy rooms
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Room"
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a new academy room (super-admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomBody"
+      responses:
+        "201":
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{roomId}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get a room by ID
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    put:
+      operationId: updateRoom
+      tags: [rooms]
+      summary: Update room details
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoomBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+    delete:
+      operationId: deleteRoom
+      tags: [rooms]
+      summary: Delete a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /rooms/{roomId}/assign-admin:
+    post:
+      operationId: assignRoomAdmin
+      tags: [rooms]
+      summary: Assign a sub-admin to a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                adminId:
+                  type: integer
+              required: [adminId]
+      responses:
+        "200":
+          description: Admin assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{roomId}/stats:
+    get:
+      operationId: getRoomStats
+      tags: [rooms]
+      summary: Get stats for a specific room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomStats"
+
+  # ── COURSES ───────────────────────────────────────────────────────────────
+  /courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List courses (filtered by room, enrollment, etc.)
+      parameters:
+        - name: roomId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, published, archived]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a new course (room admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseBody"
+      responses:
+        "201":
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/{courseId}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a course by ID with lessons
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course with lessons
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseDetail"
+    put:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── LESSONS ───────────────────────────────────────────────────────────────
+  /courses/{courseId}/lessons:
+    get:
+      operationId: listLessons
+      tags: [lessons]
+      summary: List lessons for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lessons list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+    post:
+      operationId: createLesson
+      tags: [lessons]
+      summary: Add a lesson to a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLessonBody"
+      responses:
+        "201":
+          description: Lesson created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+
+  /courses/{courseId}/lessons/{lessonId}:
+    put:
+      operationId: updateLesson
+      tags: [lessons]
+      summary: Update a lesson
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLessonBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+    delete:
+      operationId: deleteLesson
+      tags: [lessons]
+      summary: Delete a lesson
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /lessons/{lessonId}/complete:
+    post:
+      operationId: completeLesson
+      tags: [lessons]
+      summary: Mark a lesson as completed by the current student
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson marked complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonProgress"
+
+  # ── ENROLLMENTS ───────────────────────────────────────────────────────────
+  /enrollments:
+    get:
+      operationId: listEnrollments
+      tags: [enrollments]
+      summary: List enrollments (filtered by course, room, student, status)
+      parameters:
+        - name: courseId
+          in: query
+          schema:
+            type: integer
+        - name: roomId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, approved, rejected, active, completed]
+      responses:
+        "200":
+          description: List of enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Enrollment"
+    post:
+      operationId: createEnrollment
+      tags: [enrollments]
+      summary: Student requests enrollment in a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEnrollmentBody"
+      responses:
+        "201":
+          description: Enrollment request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /enrollments/{enrollmentId}/approve:
+    post:
+      operationId: approveEnrollment
+      tags: [enrollments]
+      summary: Room admin approves an enrollment request
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Enrollment approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /enrollments/{enrollmentId}/reject:
+    post:
+      operationId: rejectEnrollment
+      tags: [enrollments]
+      summary: Room admin rejects an enrollment request
+      parameters:
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Enrollment rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Enrollment"
+
+  /my/enrollments:
+    get:
+      operationId: getMyEnrollments
+      tags: [enrollments]
+      summary: Get current student's enrollments with progress
+      responses:
+        "200":
+          description: My enrollments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnrollmentWithProgress"
+
+  # ── QUIZZES ───────────────────────────────────────────────────────────────
+  /courses/{courseId}/quizzes:
+    get:
+      operationId: listQuizzes
+      tags: [quizzes]
+      summary: List quizzes for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quizzes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quiz"
+    post:
+      operationId: createQuiz
+      tags: [quizzes]
+      summary: Create or AI-generate a quiz for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuizBody"
+      responses:
+        "201":
+          description: Quiz created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+
+  /quizzes/{quizId}/submit:
+    post:
+      operationId: submitQuiz
+      tags: [quizzes]
+      summary: Student submits quiz answers
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitQuizBody"
+      responses:
+        "200":
+          description: Quiz result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+
+  # ── MEETINGS ──────────────────────────────────────────────────────────────
+  /rooms/{roomId}/meetings:
+    get:
+      operationId: listMeetings
+      tags: [meetings]
+      summary: List meetings for a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: upcoming
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Meetings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Meeting"
+    post:
+      operationId: createMeeting
+      tags: [meetings]
+      summary: Create a meeting for a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMeetingBody"
+      responses:
+        "201":
+          description: Meeting created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /meetings/{meetingId}:
+    get:
+      operationId: getMeeting
+      tags: [meetings]
+      summary: Get meeting details
+      parameters:
+        - name: meetingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Meeting
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+    delete:
+      operationId: deleteMeeting
+      tags: [meetings]
+      summary: Delete a meeting
+      parameters:
+        - name: meetingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /meetings/{meetingId}/join:
+    post:
+      operationId: joinMeeting
+      tags: [meetings]
+      summary: Student joins a meeting (records attendance)
+      parameters:
+        - name: meetingId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Join link and attendance recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JoinMeetingResponse"
+
+  # ── ATTENDANCE ────────────────────────────────────────────────────────────
+  /attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - name: meetingId
+          in: query
+          schema:
+            type: integer
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: roomId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+
+  /my/attendance:
+    get:
+      operationId: getMyAttendance
+      tags: [attendance]
+      summary: Get current student's attendance summary
+      responses:
+        "200":
+          description: My attendance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceSummary"
+
+  # ── REFERRALS ─────────────────────────────────────────────────────────────
+  /referrals/leaderboard:
+    get:
+      operationId: getReferralLeaderboard
+      tags: [referrals]
+      summary: Get top referrers leaderboard
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /referrals/learner-leaderboard:
+    get:
+      operationId: getLearnerLeaderboard
+      tags: [referrals]
+      summary: Get top learners leaderboard (points/XP)
+      responses:
+        "200":
+          description: Learner leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /my/referral:
+    get:
+      operationId: getMyReferral
+      tags: [referrals]
+      summary: Get current user's referral code and stats
+      responses:
+        "200":
+          description: Referral info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralInfo"
+
+  # ── AI ────────────────────────────────────────────────────────────────────
+  /ai/chat/{courseId}:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Chat with the AI study companion for a course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiChatResponse"
+
+  /ai/generate-quiz/{courseId}:
+    post:
+      operationId: generateQuiz
+      tags: [ai]
+      summary: AI generates quiz questions from course content
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                numQuestions:
+                  type: integer
+                  default: 5
+              required: [numQuestions]
+      responses:
+        "200":
+          description: Generated quiz questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+
+  # ── DASHBOARD ─────────────────────────────────────────────────────────────
+  /dashboard/super-admin:
+    get:
+      operationId: getSuperAdminDashboard
+      tags: [dashboard]
+      summary: Global stats for super admin
+      responses:
+        "200":
+          description: Super admin dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuperAdminDashboard"
+
+  /dashboard/room-admin:
+    get:
+      operationId: getRoomAdminDashboard
+      tags: [dashboard]
+      summary: Room-level stats for room admin
+      responses:
+        "200":
+          description: Room admin dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomAdminDashboard"
+
+  /dashboard/student:
+    get:
+      operationId: getStudentDashboard
+      tags: [dashboard]
+      summary: Student's personal dashboard
+      responses:
+        "200":
+          description: Student dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentDashboard"
+
+  /dashboard/notifications:
+    get:
+      operationId: getNotifications
+      tags: [dashboard]
+      summary: Get pending notifications/approvals for the current user
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1003,754 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ── Auth ──────────────────────────────────────────────────────────────
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        role:
+          type: string
+          enum: [room_admin, student]
+        referralCode:
+          type: string
+      required: [name, email, password, role]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [token, user]
+
+    # ── User ──────────────────────────────────────────────────────────────
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, room_admin, student]
+        status:
+          type: string
+          enum: [pending, approved, rejected, active]
+        avatarUrl:
+          type: string
+          nullable: true
+        referralCode:
+          type: string
+          nullable: true
+        points:
+          type: integer
+        roomId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, email, role, status, points, createdAt]
+
+    # ── Room ──────────────────────────────────────────────────────────────
+    CreateRoomBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        subject:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+      required: [name, subject]
+
+    Room:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        subject:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        adminId:
+          type: integer
+          nullable: true
+        adminName:
+          type: string
+          nullable: true
+        studentCount:
+          type: integer
+        courseCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, subject, studentCount, courseCount, createdAt]
+
+    RoomStats:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalCourses:
+          type: integer
+        totalMeetings:
+          type: integer
+        pendingEnrollments:
+          type: integer
+        avgAttendance:
+          type: number
+        avgProgress:
+          type: number
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+      required: [totalStudents, totalCourses, totalMeetings, pendingEnrollments, avgAttendance, avgProgress, recentActivity]
+
+    # ── Course ────────────────────────────────────────────────────────────
+    CreateCourseBody:
+      type: object
+      properties:
+        roomId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        thumbnailUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published, archived]
+        dripEnabled:
+          type: boolean
+        dripIntervalDays:
+          type: integer
+          nullable: true
+        price:
+          type: number
+          nullable: true
+      required: [roomId, title, status]
+
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        roomName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        thumbnailUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published, archived]
+        dripEnabled:
+          type: boolean
+        dripIntervalDays:
+          type: integer
+          nullable: true
+        price:
+          type: number
+          nullable: true
+        lessonCount:
+          type: integer
+        enrolledCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, roomId, roomName, title, status, dripEnabled, lessonCount, enrolledCount, createdAt]
+
+    CourseDetail:
+      allOf:
+        - $ref: "#/components/schemas/Course"
+        - type: object
+          properties:
+            lessons:
+              type: array
+              items:
+                $ref: "#/components/schemas/Lesson"
+            quizzes:
+              type: array
+              items:
+                $ref: "#/components/schemas/Quiz"
+          required: [lessons, quizzes]
+
+    # ── Lesson ────────────────────────────────────────────────────────────
+    CreateLessonBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+          nullable: true
+        videoUrl:
+          type: string
+          nullable: true
+        pdfUrl:
+          type: string
+          nullable: true
+        orderIndex:
+          type: integer
+        dripAfterDays:
+          type: integer
+          nullable: true
+        durationMinutes:
+          type: integer
+          nullable: true
+      required: [title, orderIndex]
+
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+          nullable: true
+        videoUrl:
+          type: string
+          nullable: true
+        pdfUrl:
+          type: string
+          nullable: true
+        orderIndex:
+          type: integer
+        dripAfterDays:
+          type: integer
+          nullable: true
+        durationMinutes:
+          type: integer
+          nullable: true
+        isUnlocked:
+          type: boolean
+        isCompleted:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, courseId, title, orderIndex, isUnlocked, isCompleted, createdAt]
+
+    LessonProgress:
+      type: object
+      properties:
+        lessonId:
+          type: integer
+        studentId:
+          type: integer
+        completedAt:
+          type: string
+          format: date-time
+        pointsEarned:
+          type: integer
+      required: [lessonId, studentId, completedAt, pointsEarned]
+
+    # ── Enrollment ────────────────────────────────────────────────────────
+    CreateEnrollmentBody:
+      type: object
+      properties:
+        courseId:
+          type: integer
+      required: [courseId]
+
+    Enrollment:
+      type: object
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        courseTitle:
+          type: string
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        studentEmail:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected, active, completed]
+        enrolledAt:
+          type: string
+          format: date-time
+        approvedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [id, courseId, courseTitle, studentId, studentName, studentEmail, status, enrolledAt]
+
+    EnrollmentWithProgress:
+      allOf:
+        - $ref: "#/components/schemas/Enrollment"
+        - type: object
+          properties:
+            progressPercent:
+              type: number
+            completedLessons:
+              type: integer
+            totalLessons:
+              type: integer
+            thumbnailUrl:
+              type: string
+              nullable: true
+            roomName:
+              type: string
+          required: [progressPercent, completedLessons, totalLessons, roomName]
+
+    # ── Quiz ──────────────────────────────────────────────────────────────
+    CreateQuizBody:
+      type: object
+      properties:
+        title:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        aiGenerate:
+          type: boolean
+      required: [title]
+
+    QuizQuestion:
+      type: object
+      properties:
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: integer
+        explanation:
+          type: string
+          nullable: true
+      required: [question, options, correctIndex]
+
+    Quiz:
+      type: object
+      properties:
+        id:
+          type: integer
+        courseId:
+          type: integer
+        title:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, courseId, title, questions, createdAt]
+
+    SubmitQuizBody:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: integer
+      required: [answers]
+
+    QuizResult:
+      type: object
+      properties:
+        quizId:
+          type: integer
+        score:
+          type: integer
+        total:
+          type: integer
+        percentage:
+          type: number
+        passed:
+          type: boolean
+        pointsEarned:
+          type: integer
+        feedback:
+          type: array
+          items:
+            type: object
+            properties:
+              correct:
+                type: boolean
+              explanation:
+                type: string
+                nullable: true
+            required: [correct]
+      required: [quizId, score, total, percentage, passed, pointsEarned, feedback]
+
+    # ── Meeting ───────────────────────────────────────────────────────────
+    CreateMeetingBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        meetingUrl:
+          type: string
+          nullable: true
+        provider:
+          type: string
+          enum: [jitsi, zoom, custom]
+      required: [title, scheduledAt, durationMinutes, provider]
+
+    Meeting:
+      type: object
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        roomName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        scheduledAt:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+        meetingUrl:
+          type: string
+          nullable: true
+        provider:
+          type: string
+          enum: [jitsi, zoom, custom]
+        attendeeCount:
+          type: integer
+        status:
+          type: string
+          enum: [scheduled, live, ended]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, roomId, roomName, title, scheduledAt, durationMinutes, provider, attendeeCount, status, createdAt]
+
+    JoinMeetingResponse:
+      type: object
+      properties:
+        meetingUrl:
+          type: string
+        token:
+          type: string
+          nullable: true
+        attendanceId:
+          type: integer
+      required: [meetingUrl, attendanceId]
+
+    # ── Attendance ────────────────────────────────────────────────────────
+    AttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        meetingId:
+          type: integer
+        meetingTitle:
+          type: string
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        joinedAt:
+          type: string
+          format: date-time
+        leftAt:
+          type: string
+          format: date-time
+          nullable: true
+        durationMinutes:
+          type: integer
+          nullable: true
+      required: [id, meetingId, meetingTitle, studentId, studentName, joinedAt]
+
+    AttendanceSummary:
+      type: object
+      properties:
+        totalMeetings:
+          type: integer
+        attended:
+          type: integer
+        attendanceRate:
+          type: number
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceRecord"
+      required: [totalMeetings, attended, attendanceRate, records]
+
+    # ── Referral ──────────────────────────────────────────────────────────
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        points:
+          type: integer
+        badge:
+          type: string
+          nullable: true
+        referralCount:
+          type: integer
+          nullable: true
+      required: [rank, userId, name, points]
+
+    ReferralInfo:
+      type: object
+      properties:
+        referralCode:
+          type: string
+        totalReferrals:
+          type: integer
+        pointsEarned:
+          type: integer
+        referredUsers:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              joinedAt:
+                type: string
+                format: date-time
+            required: [name, joinedAt]
+      required: [referralCode, totalReferrals, pointsEarned, referredUsers]
+
+    # ── AI ────────────────────────────────────────────────────────────────
+    AiChatBody:
+      type: object
+      properties:
+        message:
+          type: string
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              content:
+                type: string
+            required: [role, content]
+      required: [message]
+
+    AiChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              lessonTitle:
+                type: string
+              excerpt:
+                type: string
+            required: [lessonTitle, excerpt]
+      required: [reply, sources]
+
+    # ── Dashboard ─────────────────────────────────────────────────────────
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        userId:
+          type: integer
+          nullable: true
+        userName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, description, createdAt]
+
+    SuperAdminDashboard:
+      type: object
+      properties:
+        totalRooms:
+          type: integer
+        totalAdmins:
+          type: integer
+        totalStudents:
+          type: integer
+        totalCourses:
+          type: integer
+        totalRevenue:
+          type: number
+        pendingAdminApprovals:
+          type: integer
+        pendingEnrollments:
+          type: integer
+        roomsOverview:
+          type: array
+          items:
+            $ref: "#/components/schemas/Room"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+        monthlyGrowth:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+              students:
+                type: integer
+              revenue:
+                type: number
+            required: [month, students, revenue]
+      required: [totalRooms, totalAdmins, totalStudents, totalCourses, totalRevenue, pendingAdminApprovals, pendingEnrollments, roomsOverview, recentActivity, monthlyGrowth]
+
+    RoomAdminDashboard:
+      type: object
+      properties:
+        room:
+          $ref: "#/components/schemas/Room"
+        stats:
+          $ref: "#/components/schemas/RoomStats"
+        pendingEnrollments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Enrollment"
+        upcomingMeetings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meeting"
+        topStudents:
+          type: array
+          items:
+            $ref: "#/components/schemas/LeaderboardEntry"
+      required: [room, stats, pendingEnrollments, upcomingMeetings, topStudents]
+
+    StudentDashboard:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        enrolledCourses:
+          type: array
+          items:
+            $ref: "#/components/schemas/EnrollmentWithProgress"
+        upcomingMeetings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Meeting"
+        recentLessons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lesson"
+        points:
+          type: integer
+        rank:
+          type: integer
+          nullable: true
+        attendanceSummary:
+          $ref: "#/components/schemas/AttendanceSummary"
+        referralInfo:
+          $ref: "#/components/schemas/ReferralInfo"
+      required: [user, enrolledCourses, upcomingMeetings, recentLessons, points, attendanceSummary, referralInfo]
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [enrollment_request, admin_approval, meeting_reminder, quiz_available, achievement]
+        title:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        referenceId:
+          type: integer
+          nullable: true
+        referenceType:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, type, title, message, read, createdAt]
