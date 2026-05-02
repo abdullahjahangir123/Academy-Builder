@@ -34,14 +34,13 @@ export default function LoginPage() {
   const { login } = useAuth();
   const { toast } = useToast();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const doLogin = async (loginEmail: string, loginPassword: string) => {
     setLoading(true);
     try {
       const res = await fetch(`${BASE}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Login failed");
@@ -51,6 +50,11 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await doLogin(email, password);
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -78,9 +82,12 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemo = (role: "admin" | "room_admin" | "student") => {
+  const fillDemo = async (role: "admin" | "room_admin" | "student") => {
     const acc = demoAccounts.find((d) => d.role === role)!;
-    setEmail(acc.email); setPassword(acc.password); setTab("login");
+    setEmail(acc.email);
+    setPassword(acc.password);
+    setTab("login");
+    await doLogin(acc.email, acc.password);
   };
 
   return (

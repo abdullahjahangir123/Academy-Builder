@@ -3,6 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
+
+// Wire up JWT so every generated API hook sends Authorization: Bearer <token>
+setAuthTokenGetter(() => localStorage.getItem("aa_token"));
 
 import LoginPage from "@/pages/login";
 import NotFound from "@/pages/not-found";
