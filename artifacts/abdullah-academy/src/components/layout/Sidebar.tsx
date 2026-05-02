@@ -1,21 +1,33 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Users, BookOpen, Video, BarChart2, Shield, LogOut, Award, Layers, Brain, MessageSquare } from "lucide-react";
+import {
+  LayoutDashboard, Users, BookOpen, Video, BarChart2, GraduationCap,
+  LogOut, Award, Layers, Brain, MessageSquare, ChevronLeft, ChevronRight,
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
+
+interface NavLink {
+  href: string;
+  label: string;
+  icon: React.ElementType;
+  exact?: boolean;
+  badge?: string;
+}
 
 export function Sidebar() {
   const { user, logout } = useAuth();
   const [location] = useLocation();
+  const [collapsed, setCollapsed] = useState(false);
 
-  const superAdminLinks = [
+  const superAdminLinks: NavLink[] = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
     { href: "/admin/rooms", label: "Academy Rooms", icon: Layers },
     { href: "/admin/users", label: "User Management", icon: Users },
     { href: "/admin/referrals", label: "Leaderboards", icon: Award },
   ];
 
-  const roomAdminLinks = [
+  const roomAdminLinks: NavLink[] = [
     { href: "/room-admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
     { href: "/room-admin/courses", label: "Courses", icon: BookOpen },
     { href: "/room-admin/meetings", label: "Meetings", icon: Video },
@@ -23,79 +35,143 @@ export function Sidebar() {
     { href: "/room-admin/attendance", label: "Attendance", icon: BarChart2 },
   ];
 
-  const studentLinks = [
+  const studentLinks: NavLink[] = [
     { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/student/courses", label: "Courses", icon: BookOpen },
+    { href: "/student/courses", label: "My Courses", icon: BookOpen },
     { href: "/student/meetings", label: "Live Sessions", icon: Video },
-    { href: "/student/ai-tutor", label: "AI Tutor", icon: Brain },
+    { href: "/student/ai-tutor", label: "AI Tutor", icon: Brain, badge: "AI" },
     { href: "/student/leaderboard", label: "Leaderboard", icon: Award },
     { href: "/student/referral", label: "Referrals", icon: MessageSquare },
   ];
 
-  const links = user?.role === "super_admin"
-    ? superAdminLinks
-    : user?.role === "room_admin"
-      ? roomAdminLinks
-      : studentLinks;
+  const links = user?.role === "super_admin" ? superAdminLinks
+    : user?.role === "room_admin" ? roomAdminLinks : studentLinks;
 
   if (!user) return null;
 
   const isActive = (href: string, exact?: boolean) => {
     if (exact) return location === href;
-    return location === href || location.startsWith(href + "/") || location.startsWith(href + "?");
+    return location === href || location.startsWith(href + "/");
   };
 
+  const roleGradient = user.role === "super_admin" ? "from-blue-500 to-blue-600"
+    : user.role === "room_admin" ? "from-violet-500 to-violet-600" : "from-emerald-500 to-emerald-600";
+
+  const roleLabel = user.role === "super_admin" ? "Super Admin"
+    : user.role === "room_admin" ? "Room Admin" : "Student";
+
   return (
-    <div className="w-64 h-screen bg-sidebar border-r border-sidebar-border flex flex-col text-sidebar-foreground flex-shrink-0">
-      <div className="p-6 flex items-center gap-3">
-        <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-primary-foreground">
-          <Shield className="w-5 h-5" />
+    <div className={cn(
+      "h-screen bg-sidebar border-r border-sidebar-border flex flex-col text-sidebar-foreground flex-shrink-0 transition-all duration-300 ease-in-out relative",
+      collapsed ? "w-[64px]" : "w-[240px]"
+    )}>
+      {/* Collapse toggle */}
+      <button
+        onClick={() => setCollapsed(!collapsed)}
+        className="absolute -right-3 top-7 w-6 h-6 rounded-full bg-sidebar border border-sidebar-border flex items-center justify-center hover:bg-primary/20 hover:border-primary/40 transition-all duration-200 z-20 shadow-md"
+      >
+        {collapsed
+          ? <ChevronRight className="w-3 h-3 text-sidebar-foreground/60" />
+          : <ChevronLeft className="w-3 h-3 text-sidebar-foreground/60" />}
+      </button>
+
+      {/* Logo */}
+      <div className={cn(
+        "flex items-center gap-3 flex-shrink-0 overflow-hidden",
+        collapsed ? "p-4 justify-center" : "p-5 pr-10"
+      )}>
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center flex-shrink-0 shadow-lg">
+          <GraduationCap className="w-4 h-4 text-white" />
         </div>
-        <h1 className="font-bold text-lg tracking-tight">Abdullah Academy</h1>
+        {!collapsed && (
+          <div className="min-w-0">
+            <p className="font-bold text-sm leading-tight">Abdullah Academy</p>
+            <p className="text-[10px] text-sidebar-foreground/40 leading-tight mt-0.5">Learning Platform</p>
+          </div>
+        )}
       </div>
 
-      <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+      <div className="mx-3 mb-2 h-px bg-sidebar-border" />
+
+      {/* Nav */}
+      <nav className="flex-1 px-2 space-y-0.5 overflow-y-auto overflow-x-hidden py-1">
+        {!collapsed && (
+          <p className="text-[10px] font-bold text-sidebar-foreground/30 uppercase tracking-widest px-3 py-2">
+            Navigation
+          </p>
+        )}
         {links.map((link) => {
           const Icon = link.icon;
           const active = isActive(link.href, link.exact);
-
           return (
             <Link
               key={link.href}
               href={link.href}
+              title={collapsed ? link.label : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2 rounded-md transition-colors text-sm font-medium",
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 text-sm font-medium group relative",
+                collapsed ? "justify-center" : "",
                 active
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                  ? "bg-primary/15 text-primary"
+                  : "text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
               )}
             >
-              <Icon className="w-4 h-4" />
-              {link.label}
-              {link.href === "/student/ai-tutor" && (
-                <span className="ml-auto text-xs px-1.5 py-0.5 rounded-full bg-accent/20 text-accent font-medium">AI</span>
+              {active && !collapsed && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />
+              )}
+              <Icon className={cn(
+                "flex-shrink-0 transition-transform duration-150 group-hover:scale-110",
+                collapsed ? "w-5 h-5" : "w-4 h-4"
+              )} />
+              {!collapsed && (
+                <>
+                  <span className="flex-1 truncate">{link.label}</span>
+                  {link.badge && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent font-bold border border-accent/20 leading-none">
+                      {link.badge}
+                    </span>
+                  )}
+                </>
               )}
             </Link>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-sidebar-border">
-        <div className="flex items-center gap-3 mb-4 px-2">
-          <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-accent-foreground font-bold text-xs uppercase">
+      {/* Footer */}
+      <div className="p-2">
+        <div className="mb-2 mx-1 h-px bg-sidebar-border" />
+
+        {/* User */}
+        <div className={cn(
+          "flex items-center rounded-lg p-2.5 mb-1.5 bg-sidebar-accent/40",
+          collapsed ? "justify-center" : "gap-3"
+        )}>
+          <div className={cn(
+            "rounded-full bg-gradient-to-br flex items-center justify-center font-bold text-white uppercase flex-shrink-0",
+            roleGradient,
+            collapsed ? "w-8 h-8 text-xs" : "w-8 h-8 text-xs"
+          )}>
             {user.name.slice(0, 2)}
           </div>
-          <div className="flex-1 overflow-hidden">
-            <p className="text-sm font-medium truncate">{user.name}</p>
-            <p className="text-xs text-muted-foreground truncate capitalize">{user.role.replace("_", " ")}</p>
-          </div>
+          {!collapsed && (
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold truncate">{user.name}</p>
+              <p className="text-[10px] text-sidebar-foreground/40 truncate">{roleLabel}</p>
+            </div>
+          )}
         </div>
+
         <button
           onClick={logout}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-colors"
+          title={collapsed ? "Log out" : undefined}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-sidebar-foreground/40 hover:bg-destructive/10 hover:text-destructive transition-all duration-150",
+            collapsed ? "justify-center" : ""
+          )}
         >
-          <LogOut className="w-4 h-4" />
-          Log out
+          <LogOut className={cn("flex-shrink-0", collapsed ? "w-5 h-5" : "w-4 h-4")} />
+          {!collapsed && <span>Log out</span>}
         </button>
       </div>
     </div>

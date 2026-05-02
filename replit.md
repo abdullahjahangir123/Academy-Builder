@@ -25,83 +25,107 @@ lib/
   db/                   # Drizzle ORM schema + migrations
 ```
 
+## Design System (index.css)
+- **Colors**: primary `224 80% 55%` (electric blue), accent `258 85% 60%` (violet), background `224 47% 6%`, sidebar `226 50% 4%`
+- **Font**: Inter
+- **Utilities**: `.glass`, `.glass-strong`, `.gradient-text`, `.gradient-text-accent`, `.shimmer`, `.card-hover`, `.glow`, `.glow-accent`, `.fade-in-up`, `.stat-card`
+- **Sidebar**: collapsible (64px collapsed / 240px expanded), role-colored gradient avatars
+
+## UI Pages (all fully rewritten with new design system)
+
+### Layout
+- `Sidebar.tsx` — collapsible with toggle button, role badge, active-link left border indicator
+- `AppShell.tsx` — top header bar with title/subtitle/actions/bell/avatar props
+- `login.tsx` — split-screen (animated gradient left + sign-in/register tabs + demo quick-fill)
+
+### Admin Pages
+- `admin/dashboard.tsx` — gradient stat cards, monthly growth bar chart, rooms overview, activity feed
+- `admin/rooms.tsx` — grid card layout with subject color coding, student/course counts
+- `admin/users.tsx` — filterable table with role badges, suspend/activate actions, role filter tabs
+- `admin/leaderboard.tsx` — podium visualization, full rankings with achievement badges
+
+### Room Admin Pages
+- `room-admin/dashboard.tsx` — stats, progress bars, enrollment approval, upcoming meetings, top students
+- `room-admin/courses.tsx` — grouped published/draft, toggle publish, drip badge
+- `room-admin/course-detail.tsx` — lesson list with drip info, AI quiz generation
+- `room-admin/meetings.tsx` — Jitsi auto-URL, upcoming/past sections
+- `room-admin/students.tsx` — card grid with points/course counts, summary stats
+- `room-admin/attendance.tsx` — filterable table, overall rate bar, stats summary
+
+### Student Pages
+- `student/dashboard.tsx` — hero banner with badge level, course progress cards, session join, attendance rate
+- `student/courses.tsx` — enrolled/available tabs, progress bars, one-click enroll
+- `student/course-detail.tsx` — lesson sidebar + content viewer, mark complete (+10 pts)
+- `student/meetings.tsx` — upcoming/past sessions, Jitsi join with attendance tracking
+- `student/ai-tutor.tsx` — full chat UI (fixed data.reply field mapping), starter prompts, typing animation
+- `student/leaderboard.tsx` — "your rank" hero card, full rankings with crown/medals
+- `student/referral.tsx` — referral code display, copy/share, referred friends list, how-it-works steps
+- `student/quiz.tsx` — animated progress, answer feedback, explanation cards, results with review
+
 ## Key Files
 - `lib/api-spec/openapi.yaml` — Full OpenAPI spec with 40+ endpoints
 - `artifacts/api-server/src/routes/` — All backend route files
 - `artifacts/api-server/src/middlewares/auth.ts` — JWT middleware
 - `artifacts/abdullah-academy/src/App.tsx` — Full route tree
 - `artifacts/abdullah-academy/src/contexts/AuthContext.tsx` — Auth state
+- `artifacts/abdullah-academy/src/index.css` — Complete design system
 - `lib/db/src/schema/index.ts` — All DB table schemas
+
+## User Credentials
+| Role | Email | Password |
+|------|-------|----------|
+| Super Admin | admin@abdullah.academy | admin123 |
+| Room Admin | sarah@abdullah.academy | admin123 |
+| Room Admin | omar@abdullah.academy | admin123 |
+| Student | aisha@student.com | student123 |
+
+Other students: `bilal@student.com`, `fatima@student.com`, `yusuf@student.com`, `zainab@student.com` (password: `student123`)
+
+## API Response Field Notes
+- `/api/dashboard/room-admin` → `{ room, stats: { totalStudents, totalCourses, totalMeetings, pendingEnrollments, avgAttendance, avgProgress, recentActivity }, pendingEnrollments[], upcomingMeetings[], topStudents[] }`
+- `/api/dashboard/student` → `{ user, enrolledCourses[{ courseId, courseTitle, progressPercent, completedLessons, totalLessons, status }], upcomingMeetings[], points, rank, attendanceSummary, referralInfo }`
+- `/api/ai/chat` → `{ reply, conversationId, sources }` (NOT `response`)
 
 ## Features
 
-### User Roles & Access
-| Role | Email | Password | Access |
-|------|-------|----------|--------|
-| Super Admin | admin@abdullah.academy | admin123 | Full platform control |
-| Room Admin (Sarah) | sarah@abdullah.academy | admin123 | Web Dev Batch A |
-| Room Admin (Omar) | omar@abdullah.academy | admin123 | Data Science Bootcamp |
-| Student | aisha@student.com | student123 | Student portal |
-
-Other student accounts: `bilal@student.com`, `fatima@student.com`, `yusuf@student.com`, `zainab@student.com` (password: `student123`)
-
 ### Super Admin
-- Platform-wide dashboard (total students, rooms, courses, admins)
-- Academy Rooms management (create/view rooms)
-- User Management (list, suspend/activate)
-- Leaderboard & Referral stats platform-wide
+- Platform dashboard (students, rooms, courses, admins, monthly growth)
+- Academy Rooms management (create/view/subject color coding)
+- User Management (filter by role, suspend/activate)
+- Leaderboard & Referral stats
 
 ### Room Admin
-- Room dashboard (students, courses, meetings, avg attendance)
-- Course management (create, publish/draft, drip content toggle)
-- Lesson management (add lessons per course, drip scheduling)
-- AI-generated quizzes per course (Anthropic integration)
-- Meeting scheduling (Jitsi Meet URLs auto-generated)
-- Student roster view
-- Smart attendance tracking
+- Room dashboard (stats, approval queue, top students)
+- Course management (publish/draft toggle, drip content)
+- Lesson management with drip scheduling
+- AI-generated quizzes (Anthropic integration)
+- Jitsi Meet scheduling (auto URL generation)
+- Attendance tracking per meeting
 
 ### Student
-- Personalized dashboard (courses, progress, upcoming meetings)
-- Course enrollment & lesson completion (+10 pts per lesson)
-- Live session joining (Jitsi Meet)
-- **AI Study Tutor** – conversational chat with Claude
-- Quiz system (multiple choice, immediate feedback, explanations)
-- Leaderboard with badges (Starter → Learner → Achiever → Scholar)
-- Referral program (unique codes, 50 pts per referral)
+- Dashboard with achievement badge (Starter→Learner→Achiever→Scholar)
+- Course library with enroll, progress tracking
+- Lesson viewer with mark complete (+10 pts per lesson)
+- Live Jitsi sessions with auto attendance
+- AI Study Tutor (Claude conversational chat)
+- Quiz system with immediate feedback and explanations
+- Leaderboard with personal rank highlight
+- Referral program (50 pts per referral)
 
 ## Database Tables
-- `users` — All users with roles, points, referral codes
-- `rooms` — Academy rooms with admin assignments
-- `courses` — Courses with drip content settings
-- `lessons` — Course lessons with drip_after_days
-- `lesson_progress` — Student lesson completion tracking
-- `enrollments` — Student-course enrollments
-- `quizzes` — Quiz definitions with JSON questions array
-- `quiz_submissions` — Student quiz attempts and scores
-- `meetings` — Scheduled live sessions
-- `attendance` — Meeting attendance records
-- `referrals` — Referral tracking
-- `notifications` — User notifications
-- `activity_log` — Platform activity feed
+`users`, `rooms`, `courses`, `lessons`, `lesson_progress`, `enrollments`, `quizzes`, `quiz_submissions`, `meetings`, `attendance`, `referrals`, `notifications`, `activity_log`
 
 ## Authentication
-- JWT tokens stored in `localStorage` as `aa_token`
-- Token sent as `Authorization: Bearer <token>` header
-- Role-based access control on all protected routes
-- 7-day token expiry
+- JWT stored as `aa_token` in localStorage
+- `Authorization: Bearer <token>` header
+- 7-day expiry, role-based access control
 
-## Environment Variables Required
-- `DATABASE_URL` — PostgreSQL connection string (set automatically)
-- `SESSION_SECRET` — JWT signing secret (set in Replit Secrets)
-- `ANTHROPIC_API_KEY` — For AI Tutor and quiz generation features
+## Environment Variables
+- `DATABASE_URL` — PostgreSQL (auto-set by Replit)
+- `SESSION_SECRET` — JWT signing secret (Replit Secrets)
+- `ANTHROPIC_API_KEY` — Required for AI Tutor + quiz generation
 
 ## Codegen
-To regenerate API hooks after updating `lib/api-spec/openapi.yaml`:
 ```bash
 pnpm --filter @workspace/api-spec run codegen
 ```
-
-## Development
-- Frontend: `pnpm --filter @workspace/abdullah-academy run dev`
-- Backend: `pnpm --filter @workspace/api-server run dev`
-- TypeCheck: `pnpm --filter @workspace/abdullah-academy run typecheck`

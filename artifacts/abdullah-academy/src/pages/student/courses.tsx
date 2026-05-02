@@ -1,20 +1,16 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Lock, CheckCircle, Play, ChevronRight, Clock } from "lucide-react";
+import { BookOpen, CheckCircle, Play, ChevronRight, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
+import { cn } from "@/lib/utils";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-
-interface Course {
-  id: number; title: string; description: string; status: string;
-  drip_enabled: boolean; lesson_count?: number; progress?: number;
-  enrollment_status?: string; enrolled?: boolean;
-}
+interface Course { id: number; title: string; description: string; status: string; drip_enabled: boolean; lesson_count?: number; progress?: number; enrollment_status?: string; enrolled?: boolean; }
 
 export default function StudentCourses() {
   const { token } = useAuth();
@@ -36,11 +32,7 @@ export default function StudentCourses() {
   }, []);
 
   const enroll = async (courseId: number) => {
-    const res = await fetch(`${BASE}/api/enrollments`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ courseId }),
-    });
+    const res = await fetch(`${BASE}/api/enrollments`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ courseId }) });
     if (res.ok) {
       const course = available.find((c) => c.id === courseId);
       if (course) { setEnrolled([...enrolled, course]); setAvailable(available.filter((c) => c.id !== courseId)); }
@@ -49,38 +41,43 @@ export default function StudentCourses() {
 
   const CourseCard = ({ course, isEnrolled }: { course: Course; isEnrolled: boolean }) => (
     <Card
-      className="hover:border-primary/40 transition-colors cursor-pointer group"
+      className={cn("card-hover", isEnrolled && "cursor-pointer")}
       onClick={() => isEnrolled && setLocation(`/student/courses/${course.id}`)}
     >
-      <CardContent className="p-5 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <BookOpen className="w-5 h-5 text-primary" />
+      <CardContent className="p-5 space-y-4">
+        <div className="flex items-start gap-3">
+          <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0", isEnrolled ? "bg-primary/10" : "bg-muted/40")}>
+            <BookOpen className={cn("w-6 h-6", isEnrolled ? "text-primary" : "text-muted-foreground")} />
           </div>
-          <div className="flex items-center gap-1.5">
-            {course.drip_enabled && <Badge variant="outline" className="text-xs">Drip</Badge>}
-            {isEnrolled && <CheckCircle className="w-4 h-4 text-chart-3" />}
-          </div>
-        </div>
-        <div>
-          <h3 className="font-semibold text-sm">{course.title}</h3>
-          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{course.description}</p>
-        </div>
-        {isEnrolled ? (
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>{course.lesson_count ?? 0} lessons</span>
-              <span className="text-primary font-medium">{Math.round(course.progress ?? 0)}%</span>
+          <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-sm leading-tight">{course.title}</h3>
+            <div className="flex items-center gap-2 mt-1">
+              {course.drip_enabled && <Badge variant="outline" className="text-[10px]">Drip</Badge>}
+              {isEnrolled && <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />}
+              <span className="text-[11px] text-muted-foreground">{course.lesson_count ?? 0} lessons</span>
             </div>
-            <Progress value={course.progress ?? 0} className="h-1.5" />
-            <button className="w-full mt-1 flex items-center justify-center gap-1.5 text-xs text-primary font-medium hover:underline">
-              <Play className="w-3 h-3" />Continue Learning
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{course.description}</p>
+
+        {isEnrolled ? (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-muted-foreground font-medium">Progress</span>
+              <span className="text-xs font-black text-primary">{Math.round(course.progress ?? 0)}%</span>
+            </div>
+            <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700" style={{ width: `${course.progress ?? 0}%` }} />
+            </div>
+            <button className="flex items-center gap-1.5 text-xs text-primary font-semibold hover:gap-2.5 transition-all mt-1">
+              <Play className="w-3 h-3" />Continue Learning<ChevronRight className="w-3 h-3" />
             </button>
           </div>
         ) : (
           <button
             onClick={(e) => { e.stopPropagation(); enroll(course.id); }}
-            className="w-full mt-1 py-1.5 text-xs rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
+            className="w-full py-2 text-xs font-bold rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white border border-primary/20 hover:border-primary transition-all duration-200"
           >
             Enroll Free
           </button>
@@ -90,29 +87,26 @@ export default function StudentCourses() {
   );
 
   return (
-    <AppShell>
-      <div className="p-6 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Courses</h1>
-          <p className="text-muted-foreground text-sm mt-1">Your learning library</p>
-        </div>
-
+    <AppShell title="Course Library" subtitle="Your learning library">
+      <div className="p-6 space-y-5 fade-in-up">
         <Tabs defaultValue="enrolled">
-          <TabsList>
-            <TabsTrigger value="enrolled">My Courses ({enrolled.length})</TabsTrigger>
-            <TabsTrigger value="available">Available ({available.length})</TabsTrigger>
+          <TabsList className="h-9">
+            <TabsTrigger value="enrolled" className="text-xs">My Courses ({enrolled.length})</TabsTrigger>
+            <TabsTrigger value="available" className="text-xs">Available ({available.length})</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="enrolled" className="mt-4">
+          <TabsContent value="enrolled" className="mt-5">
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {[1,2,3].map((i) => <div key={i} className="h-48 bg-card rounded-xl animate-pulse" />)}
+                {[1,2,3].map((i) => <div key={i} className="h-52 shimmer rounded-xl" />)}
               </div>
             ) : enrolled.length === 0 ? (
               <div className="text-center py-16">
-                <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground">You haven't enrolled in any courses yet.</p>
-                <p className="text-sm text-muted-foreground mt-1">Check the "Available" tab to get started!</p>
+                <div className="w-14 h-14 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-3">
+                  <BookOpen className="w-7 h-7 text-muted-foreground/40" />
+                </div>
+                <p className="font-semibold text-muted-foreground">No courses yet</p>
+                <p className="text-sm text-muted-foreground/60 mt-1">Check the "Available" tab to get started!</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -121,15 +115,18 @@ export default function StudentCourses() {
             )}
           </TabsContent>
 
-          <TabsContent value="available" className="mt-4">
+          <TabsContent value="available" className="mt-5">
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {[1,2].map((i) => <div key={i} className="h-48 bg-card rounded-xl animate-pulse" />)}
+                {[1,2].map((i) => <div key={i} className="h-52 shimmer rounded-xl" />)}
               </div>
             ) : available.length === 0 ? (
               <div className="text-center py-16">
-                <CheckCircle className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground">You're enrolled in all available courses!</p>
+                <div className="w-14 h-14 rounded-2xl bg-emerald-400/10 flex items-center justify-center mx-auto mb-3">
+                  <CheckCircle className="w-7 h-7 text-emerald-400" />
+                </div>
+                <p className="font-semibold">You're all caught up!</p>
+                <p className="text-sm text-muted-foreground mt-1">You're enrolled in all available courses.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
