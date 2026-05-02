@@ -12,6 +12,10 @@ import attendanceRouter from "./attendance.js";
 import referralsRouter from "./referrals.js";
 import aiRouter from "./ai.js";
 import dashboardRouter from "./dashboard.js";
+import chatRouter from "./chat.js";
+import announcementsRouter from "./announcements.js";
+import ratingsRouter from "./ratings.js";
+import pollsRouter from "./polls.js";
 
 const router: IRouter = Router();
 
@@ -28,5 +32,9 @@ router.use(attendanceRouter);
 router.use(referralsRouter);
 router.use(aiRouter);
 router.use(dashboardRouter);
+router.use(chatRouter);
+router.use(announcementsRouter);
+router.use(ratingsRouter);
+router.use(pollsRouter);
 
 export default router;

@@ -1,0 +1,50 @@
+🚀 The "AI Academy" Ultimate Master Prompt
+Yeh prompt aap Claude ya Replit ko dein:
+
+"Act as a Lead Full-Stack Architect. Build a 100% production-ready LMS called 'AI Academy'. The app must be robust, bug-free, and feature-rich with a high-end professional UI (Dark Mode, Glassmorphism, using Tailwind CSS and Framer Motion).
+
+1. Core Infrastructure (Anti-Data Loss)
+Database: Use PostgreSQL with Prisma ORM to ensure data persistence (No data should disappear after refresh).
+
+Authentication: NextAuth.js or Clerk for secure login, including 'Referral Code' logic.
+
+2. Advanced User Profiles & Settings
+Profile Management: Students/Teachers can upload Profile Pictures (use Cloudinary or UploadThing), change Names, and update Roll Numbers.
+
+Account Settings: User-specific dashboards with activity logs.
+
+3. The 'Slack-Style' Community & Rooms
+Persistent Rooms: Admins can create 'Study Rooms'. Each room must have:
+
+Real-time Chat: Persistent chat history (using WebSockets or Ably).
+
+Media Sharing: Ability to send images and documents.
+
+Announcements: A 'Pinned' section for important news.
+
+Polls/Votes: Interactive polls for students.
+
+Video Meetings: Integrated Video Calling (using Stream.io or Daily.co SDK) inside each room.
+
+4. Feedback & Rating System
+Teacher Feedback: At the end of each course/class, students can leave detailed ratings and reviews for the teacher.
+
+Admin Audit: Super Admin can see all feedback to maintain quality.
+
+5. Professional UI/UX Requirements
+Dashboard: A sidebar-based layout (Slack-like) for easy navigation between rooms.
+
+Interactions: Use Skeleton loaders and toast notifications for every action (e.g., 'Room Created Successfully').
+
+Branding: Use 'AI Academy' branding with a modern, minimalist aesthetic.
+
+6. Development Instructions
+Create a dedicated /admin panel for Super Admin and /room-admin for teachers.
+
+Ensure all database relations (Users -> Rooms -> Messages) are correctly mapped.
+
+Provide a seed.ts file to create a default Super Admin account with:
+
+Email: admin@aiacademy.com
+
+Password: Admin@123 (Force user to change on first login)."

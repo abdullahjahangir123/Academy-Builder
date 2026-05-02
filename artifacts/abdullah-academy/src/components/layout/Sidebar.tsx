@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, Users, BookOpen, Video, BarChart2, GraduationCap,
   LogOut, Award, Layers, Brain, MessageSquare, ChevronLeft, ChevronRight,
+  Megaphone, BarChart, Settings, Hash,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -15,37 +16,88 @@ interface NavLink {
   badge?: string;
 }
 
+interface NavSection {
+  title?: string;
+  links: NavLink[];
+}
+
 export function Sidebar() {
   const { user, logout } = useAuth();
   const [location] = useLocation();
   const [collapsed, setCollapsed] = useState(false);
 
-  const superAdminLinks: NavLink[] = [
-    { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/admin/rooms", label: "Academy Rooms", icon: Layers },
-    { href: "/admin/users", label: "User Management", icon: Users },
-    { href: "/admin/referrals", label: "Leaderboards", icon: Award },
+  const superAdminSections: NavSection[] = [
+    {
+      links: [
+        { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+        { href: "/admin/rooms", label: "Academy Rooms", icon: Layers },
+        { href: "/admin/users", label: "User Management", icon: Users },
+        { href: "/admin/referrals", label: "Leaderboards", icon: Award },
+      ],
+    },
+    {
+      title: "Account",
+      links: [
+        { href: "/profile", label: "Profile Settings", icon: Settings },
+      ],
+    },
   ];
 
-  const roomAdminLinks: NavLink[] = [
-    { href: "/room-admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/room-admin/courses", label: "Courses", icon: BookOpen },
-    { href: "/room-admin/meetings", label: "Meetings", icon: Video },
-    { href: "/room-admin/students", label: "Students", icon: Users },
-    { href: "/room-admin/attendance", label: "Attendance", icon: BarChart2 },
+  const roomAdminSections: NavSection[] = [
+    {
+      links: [
+        { href: "/room-admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+        { href: "/room-admin/courses", label: "Courses", icon: BookOpen },
+        { href: "/room-admin/meetings", label: "Meetings", icon: Video },
+        { href: "/room-admin/students", label: "Students", icon: Users },
+        { href: "/room-admin/attendance", label: "Attendance", icon: BarChart2 },
+      ],
+    },
+    {
+      title: "Community",
+      links: [
+        { href: "/room-admin/chat", label: "Room Chat", icon: Hash },
+        { href: "/room-admin/announcements", label: "Announcements", icon: Megaphone },
+        { href: "/room-admin/polls", label: "Polls", icon: BarChart },
+      ],
+    },
+    {
+      title: "Account",
+      links: [
+        { href: "/profile", label: "Profile Settings", icon: Settings },
+      ],
+    },
   ];
 
-  const studentLinks: NavLink[] = [
-    { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },
-    { href: "/student/courses", label: "My Courses", icon: BookOpen },
-    { href: "/student/meetings", label: "Live Sessions", icon: Video },
-    { href: "/student/ai-tutor", label: "AI Tutor", icon: Brain, badge: "AI" },
-    { href: "/student/leaderboard", label: "Leaderboard", icon: Award },
-    { href: "/student/referral", label: "Referrals", icon: MessageSquare },
+  const studentSections: NavSection[] = [
+    {
+      links: [
+        { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },
+        { href: "/student/courses", label: "My Courses", icon: BookOpen },
+        { href: "/student/meetings", label: "Live Sessions", icon: Video },
+        { href: "/student/ai-tutor", label: "AI Tutor", icon: Brain, badge: "AI" },
+        { href: "/student/leaderboard", label: "Leaderboard", icon: Award },
+        { href: "/student/referral", label: "Referrals", icon: MessageSquare },
+      ],
+    },
+    {
+      title: "Community",
+      links: [
+        { href: "/student/chat", label: "Room Chat", icon: Hash },
+        { href: "/student/announcements", label: "Announcements", icon: Megaphone },
+        { href: "/student/polls", label: "Polls", icon: BarChart },
+      ],
+    },
+    {
+      title: "Account",
+      links: [
+        { href: "/profile", label: "Profile Settings", icon: Settings },
+      ],
+    },
   ];
 
-  const links = user?.role === "super_admin" ? superAdminLinks
-    : user?.role === "room_admin" ? roomAdminLinks : studentLinks;
+  const sections = user?.role === "super_admin" ? superAdminSections
+    : user?.role === "room_admin" ? roomAdminSections : studentSections;
 
   if (!user) return null;
 
@@ -94,48 +146,59 @@ export function Sidebar() {
       <div className="mx-3 mb-2 h-px bg-sidebar-border" />
 
       {/* Nav */}
-      <nav className="flex-1 px-2 space-y-0.5 overflow-y-auto overflow-x-hidden py-1">
-        {!collapsed && (
-          <p className="text-[10px] font-bold text-sidebar-foreground/30 uppercase tracking-widest px-3 py-2">
-            Navigation
-          </p>
-        )}
-        {links.map((link) => {
-          const Icon = link.icon;
-          const active = isActive(link.href, link.exact);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              title={collapsed ? link.label : undefined}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 text-sm font-medium group relative",
-                collapsed ? "justify-center" : "",
-                active
-                  ? "bg-primary/15 text-primary"
-                  : "text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
-              )}
-            >
-              {active && !collapsed && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />
-              )}
-              <Icon className={cn(
-                "flex-shrink-0 transition-transform duration-150 group-hover:scale-110",
-                collapsed ? "w-5 h-5" : "w-4 h-4"
-              )} />
-              {!collapsed && (
-                <>
-                  <span className="flex-1 truncate">{link.label}</span>
-                  {link.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent font-bold border border-accent/20 leading-none">
-                      {link.badge}
-                    </span>
-                  )}
-                </>
-              )}
-            </Link>
-          );
-        })}
+      <nav className="flex-1 px-2 overflow-y-auto overflow-x-hidden py-1 space-y-3">
+        {sections.map((section, si) => (
+          <div key={si}>
+            {!collapsed && section.title && (
+              <p className="text-[10px] font-bold text-sidebar-foreground/30 uppercase tracking-widest px-3 py-1.5">
+                {section.title}
+              </p>
+            )}
+            {!collapsed && si === 0 && (
+              <p className="text-[10px] font-bold text-sidebar-foreground/30 uppercase tracking-widest px-3 py-1.5">
+                Navigation
+              </p>
+            )}
+            <div className="space-y-0.5">
+              {section.links.map((link) => {
+                const Icon = link.icon;
+                const active = isActive(link.href, link.exact);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    title={collapsed ? link.label : undefined}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 text-sm font-medium group relative",
+                      collapsed ? "justify-center" : "",
+                      active
+                        ? "bg-primary/15 text-primary"
+                        : "text-sidebar-foreground/55 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                    )}
+                  >
+                    {active && !collapsed && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />
+                    )}
+                    <Icon className={cn(
+                      "flex-shrink-0 transition-transform duration-150 group-hover:scale-110",
+                      collapsed ? "w-5 h-5" : "w-4 h-4"
+                    )} />
+                    {!collapsed && (
+                      <>
+                        <span className="flex-1 truncate">{link.label}</span>
+                        {link.badge && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent font-bold border border-accent/20 leading-none">
+                            {link.badge}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Footer */}
@@ -143,24 +206,26 @@ export function Sidebar() {
         <div className="mb-2 mx-1 h-px bg-sidebar-border" />
 
         {/* User */}
-        <div className={cn(
-          "flex items-center rounded-lg p-2.5 mb-1.5 bg-sidebar-accent/40",
-          collapsed ? "justify-center" : "gap-3"
-        )}>
+        <Link href="/profile">
           <div className={cn(
-            "rounded-full bg-gradient-to-br flex items-center justify-center font-bold text-white uppercase flex-shrink-0",
-            roleGradient,
-            collapsed ? "w-8 h-8 text-xs" : "w-8 h-8 text-xs"
+            "flex items-center rounded-lg p-2.5 mb-1.5 bg-sidebar-accent/40 hover:bg-sidebar-accent cursor-pointer transition-colors",
+            collapsed ? "justify-center" : "gap-3"
           )}>
-            {user.name.slice(0, 2)}
-          </div>
-          {!collapsed && (
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-semibold truncate">{user.name}</p>
-              <p className="text-[10px] text-sidebar-foreground/40 truncate">{roleLabel}</p>
+            <div className={cn(
+              "rounded-full bg-gradient-to-br flex items-center justify-center font-bold text-white uppercase flex-shrink-0",
+              roleGradient,
+              "w-8 h-8 text-xs"
+            )}>
+              {user.name.slice(0, 2)}
             </div>
-          )}
-        </div>
+            {!collapsed && (
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold truncate">{user.name}</p>
+                <p className="text-[10px] text-sidebar-foreground/40 truncate">{roleLabel}</p>
+              </div>
+            )}
+          </div>
+        </Link>
 
         <button
           onClick={logout}

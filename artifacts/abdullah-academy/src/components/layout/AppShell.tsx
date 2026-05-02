@@ -41,3 +41,5 @@ export function AppShell({ children, title, subtitle, actions }: AppShellProps) 
     </div>
   );
 }
+
+export default AppShell;

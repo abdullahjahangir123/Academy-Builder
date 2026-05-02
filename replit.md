@@ -113,7 +113,7 @@ Other students: `bilal@student.com`, `fatima@student.com`, `yusuf@student.com`, 
 - Referral program (50 pts per referral)
 
 ## Database Tables
-`users`, `rooms`, `courses`, `lessons`, `lesson_progress`, `enrollments`, `quizzes`, `quiz_submissions`, `meetings`, `attendance`, `referrals`, `notifications`, `activity_log`
+`users`, `rooms`, `courses`, `lessons`, `lesson_progress`, `enrollments`, `quizzes`, `quiz_submissions`, `meetings`, `attendance`, `referrals`, `notifications`, `activity_log`, `chat_messages`, `announcements`, `course_ratings`, `polls`, `poll_votes`
 
 ## Authentication
 - JWT stored as `aa_token` in localStorage

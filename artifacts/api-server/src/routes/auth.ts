@@ -112,6 +112,31 @@ router.post("/auth/login", async (req, res) => {
   });
 });
 
+router.put("/auth/profile", authenticate, async (req: AuthRequest, res) => {
+  const { name, currentPassword, newPassword } = req.body;
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.userId!)).limit(1);
+  if (!user) { res.status(404).json({ error: "User not found" }); return; }
+
+  const updates: Record<string, unknown> = { updatedAt: new Date() };
+
+  if (name?.trim()) updates.name = name.trim();
+
+  if (newPassword) {
+    if (!currentPassword) { res.status(400).json({ error: "currentPassword required" }); return; }
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) { res.status(401).json({ error: "Current password is incorrect" }); return; }
+    if (newPassword.length < 6) { res.status(400).json({ error: "New password must be at least 6 characters" }); return; }
+    updates.passwordHash = await bcrypt.hash(newPassword, 10);
+  }
+
+  const [updated] = await db.update(usersTable).set(updates).where(eq(usersTable.id, req.userId!)).returning();
+  res.json({
+    id: updated.id, name: updated.name, email: updated.email, role: updated.role,
+    status: updated.status, avatarUrl: updated.avatarUrl, referralCode: updated.referralCode,
+    points: updated.points, roomId: updated.roomId, createdAt: updated.createdAt,
+  });
+});
+
 router.get("/auth/me", authenticate, async (req: AuthRequest, res) => {
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.userId!)).limit(1);
   if (!user) {

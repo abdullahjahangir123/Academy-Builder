@@ -6,3 +6,7 @@ export * from "./enrollments";
 export * from "./quizzes";
 export * from "./meetings";
 export * from "./notifications";
+export * from "./chat";
+export * from "./announcements";
+export * from "./ratings";
+export * from "./polls";

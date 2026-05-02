@@ -10,6 +10,7 @@ setAuthTokenGetter(() => localStorage.getItem("aa_token"));
 
 import LoginPage from "@/pages/login";
 import NotFound from "@/pages/not-found";
+import ProfilePage from "@/pages/profile";
 
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminRooms from "@/pages/admin/rooms";
@@ -22,6 +23,9 @@ import CourseDetail from "@/pages/room-admin/course-detail";
 import RoomAdminMeetings from "@/pages/room-admin/meetings";
 import RoomAdminStudents from "@/pages/room-admin/students";
 import RoomAdminAttendance from "@/pages/room-admin/attendance";
+import RoomAdminChat from "@/pages/room-admin/chat";
+import RoomAdminAnnouncements from "@/pages/room-admin/announcements";
+import RoomAdminPolls from "@/pages/room-admin/polls";
 
 import StudentDashboard from "@/pages/student/dashboard";
 import StudentCourses from "@/pages/student/courses";
@@ -31,6 +35,9 @@ import StudentLeaderboard from "@/pages/student/leaderboard";
 import StudentReferral from "@/pages/student/referral";
 import AITutor from "@/pages/student/ai-tutor";
 import StudentQuiz from "@/pages/student/quiz";
+import StudentChat from "@/pages/student/chat";
+import StudentAnnouncements from "@/pages/student/announcements";
+import StudentPolls from "@/pages/student/polls";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -79,6 +86,12 @@ function AppRoutes() {
     <Switch>
       <Route path="/login" component={LoginPage} />
 
+      {/* Profile — all authenticated roles */}
+      <Route path="/profile">
+        <ProtectedRoute><ProfilePage /></ProtectedRoute>
+      </Route>
+
+      {/* Super Admin */}
       <Route path="/admin">
         <ProtectedRoute allowedRoles={["super_admin"]}><AdminDashboard /></ProtectedRoute>
       </Route>
@@ -92,11 +105,12 @@ function AppRoutes() {
         <ProtectedRoute allowedRoles={["super_admin"]}><AdminLeaderboard /></ProtectedRoute>
       </Route>
 
+      {/* Room Admin */}
       <Route path="/room-admin">
         <ProtectedRoute allowedRoles={["room_admin"]}><RoomAdminDashboard /></ProtectedRoute>
       </Route>
       <Route path="/room-admin/courses/:id">
-        {(params) => <ProtectedRoute allowedRoles={["room_admin"]}><CourseDetail /></ProtectedRoute>}
+        {() => <ProtectedRoute allowedRoles={["room_admin"]}><CourseDetail /></ProtectedRoute>}
       </Route>
       <Route path="/room-admin/courses">
         <ProtectedRoute allowedRoles={["room_admin"]}><RoomAdminCourses /></ProtectedRoute>
@@ -110,12 +124,22 @@ function AppRoutes() {
       <Route path="/room-admin/attendance">
         <ProtectedRoute allowedRoles={["room_admin"]}><RoomAdminAttendance /></ProtectedRoute>
       </Route>
+      <Route path="/room-admin/chat">
+        <ProtectedRoute allowedRoles={["room_admin"]}><RoomAdminChat /></ProtectedRoute>
+      </Route>
+      <Route path="/room-admin/announcements">
+        <ProtectedRoute allowedRoles={["room_admin"]}><RoomAdminAnnouncements /></ProtectedRoute>
+      </Route>
+      <Route path="/room-admin/polls">
+        <ProtectedRoute allowedRoles={["room_admin"]}><RoomAdminPolls /></ProtectedRoute>
+      </Route>
 
+      {/* Student */}
       <Route path="/student">
         <ProtectedRoute allowedRoles={["student"]}><StudentDashboard /></ProtectedRoute>
       </Route>
       <Route path="/student/courses/:id">
-        {(params) => <ProtectedRoute allowedRoles={["student"]}><StudentCourseDetail /></ProtectedRoute>}
+        {() => <ProtectedRoute allowedRoles={["student"]}><StudentCourseDetail /></ProtectedRoute>}
       </Route>
       <Route path="/student/courses">
         <ProtectedRoute allowedRoles={["student"]}><StudentCourses /></ProtectedRoute>
@@ -133,7 +157,16 @@ function AppRoutes() {
         <ProtectedRoute allowedRoles={["student"]}><AITutor /></ProtectedRoute>
       </Route>
       <Route path="/student/quiz/:id">
-        {(params) => <ProtectedRoute allowedRoles={["student"]}><StudentQuiz /></ProtectedRoute>}
+        {() => <ProtectedRoute allowedRoles={["student"]}><StudentQuiz /></ProtectedRoute>}
+      </Route>
+      <Route path="/student/chat">
+        <ProtectedRoute allowedRoles={["student"]}><StudentChat /></ProtectedRoute>
+      </Route>
+      <Route path="/student/announcements">
+        <ProtectedRoute allowedRoles={["student"]}><StudentAnnouncements /></ProtectedRoute>
+      </Route>
+      <Route path="/student/polls">
+        <ProtectedRoute allowedRoles={["student"]}><StudentPolls /></ProtectedRoute>
       </Route>
 
       <Route path="/">
