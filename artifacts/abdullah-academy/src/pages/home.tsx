@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import PublicLayout from "@/components/layout/PublicLayout";
 import { ALL_COURSES } from "@/pages/courses";
-import courseBanner from "@assets/image_1777801820356.png";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -135,7 +134,7 @@ export default function HomePage() {
 
             <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }}>
               <div className="glass-strong rounded-3xl p-5 border border-white/10">
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="grid grid-cols-2 gap-3">
                   {[
                     ["Affordable & Accessible", "Education for All"],
                     ["150+ Startups", "Launched Globally"],
@@ -147,9 +146,6 @@ export default function HomePage() {
                       <p className="text-[10px] text-muted-foreground mt-1">{desc}</p>
                     </div>
                   ))}
-                </div>
-                <div className="rounded-2xl overflow-hidden border border-white/8">
-                  <img src={courseBanner} alt="Course showcase" className="w-full object-contain bg-white" style={{ maxHeight: 340 }} />
                 </div>
               </div>
             </motion.div>
