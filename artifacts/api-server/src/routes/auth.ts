@@ -1,12 +1,25 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { db } from "@workspace/db";
-import { usersTable } from "@workspace/db";
+import { usersTable, auditLogsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { authenticate, signToken, AuthRequest } from "../middlewares/auth.js";
 import { nanoid } from "../lib/nanoid.js";
 
 const router = Router();
+
+async function createAuditLog(userId: number, action: string, req: any, meta?: object) {
+  const ip = req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim()
+    ?? req.socket?.remoteAddress ?? null;
+  const ua = req.headers["user-agent"] ?? null;
+  await db.insert(auditLogsTable).values({
+    userId,
+    action,
+    ipAddress: ip,
+    userAgent: ua,
+    metadata: meta ? JSON.stringify(meta) : null,
+  });
+}
 
 router.post("/auth/register", async (req, res) => {
   const { name, email, password, role, referralCode } = req.body;
@@ -31,9 +44,8 @@ router.post("/auth/register", async (req, res) => {
     const referrer = await db.select().from(usersTable).where(eq(usersTable.referralCode, referralCode)).limit(1);
     if (referrer.length > 0) {
       referredByUserId = referrer[0].id;
-      // Give referrer 50 points
       await db.update(usersTable).set({ points: referrer[0].points + 50 }).where(eq(usersTable.id, referrer[0].id));
-      referralPoints = 25; // New user gets 25 points
+      referralPoints = 25;
     }
   }
 
@@ -51,6 +63,8 @@ router.post("/auth/register", async (req, res) => {
     referredByUserId,
     points: referralPoints,
   }).returning();
+
+  await createAuditLog(user.id, "REGISTER", req, { role });
 
   const token = signToken(user.id, user.role);
   res.status(201).json({
@@ -94,6 +108,9 @@ router.post("/auth/login", async (req, res) => {
     return;
   }
 
+  await db.update(usersTable).set({ lastLoginAt: new Date() }).where(eq(usersTable.id, user.id));
+  await createAuditLog(user.id, "LOGIN", req, { role: user.role });
+
   const token = signToken(user.id, user.role);
   res.json({
     token,
@@ -110,6 +127,11 @@ router.post("/auth/login", async (req, res) => {
       createdAt: user.createdAt,
     },
   });
+});
+
+router.post("/auth/logout", authenticate, async (req: AuthRequest, res) => {
+  await createAuditLog(req.userId!, "LOGOUT", req);
+  res.json({ ok: true });
 });
 
 router.put("/auth/profile", authenticate, async (req: AuthRequest, res) => {
@@ -137,6 +159,26 @@ router.put("/auth/profile", authenticate, async (req: AuthRequest, res) => {
   });
 });
 
+router.get("/auth/face-descriptor", authenticate, async (req: AuthRequest, res) => {
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.userId!)).limit(1);
+  if (!user) { res.status(404).json({ error: "Not found" }); return; }
+  const descriptor = user.faceDescriptor ? JSON.parse(user.faceDescriptor) as number[] : null;
+  res.json({ faceDescriptor: descriptor });
+});
+
+router.put("/auth/face-descriptor", authenticate, async (req: AuthRequest, res) => {
+  const { faceDescriptor } = req.body;
+  if (!faceDescriptor || !Array.isArray(faceDescriptor)) {
+    res.status(400).json({ error: "faceDescriptor array required" });
+    return;
+  }
+  await db.update(usersTable)
+    .set({ faceDescriptor: JSON.stringify(faceDescriptor), updatedAt: new Date() })
+    .where(eq(usersTable.id, req.userId!));
+  await createAuditLog(req.userId!, "FACE_REGISTERED", req);
+  res.json({ ok: true });
+});
+
 router.get("/auth/me", authenticate, async (req: AuthRequest, res) => {
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.userId!)).limit(1);
   if (!user) {
@@ -154,6 +196,8 @@ router.get("/auth/me", authenticate, async (req: AuthRequest, res) => {
     points: user.points,
     roomId: user.roomId,
     createdAt: user.createdAt,
+    hasFaceDescriptor: !!user.faceDescriptor,
+    lastLoginAt: user.lastLoginAt,
   });
 });
 

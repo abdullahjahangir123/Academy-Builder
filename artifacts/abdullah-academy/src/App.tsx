@@ -16,6 +16,7 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminRooms from "@/pages/admin/rooms";
 import AdminUsers from "@/pages/admin/users";
 import AdminLeaderboard from "@/pages/admin/leaderboard";
+import AdminAuditLogs from "@/pages/admin/audit-logs";
 
 import RoomAdminDashboard from "@/pages/room-admin/dashboard";
 import RoomAdminCourses from "@/pages/room-admin/courses";
@@ -38,6 +39,7 @@ import StudentQuiz from "@/pages/student/quiz";
 import StudentChat from "@/pages/student/chat";
 import StudentAnnouncements from "@/pages/student/announcements";
 import StudentPolls from "@/pages/student/polls";
+import StudentAttendance from "@/pages/student/attendance";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -104,6 +106,9 @@ function AppRoutes() {
       <Route path="/admin/referrals">
         <ProtectedRoute allowedRoles={["super_admin"]}><AdminLeaderboard /></ProtectedRoute>
       </Route>
+      <Route path="/admin/audit-logs">
+        <ProtectedRoute allowedRoles={["super_admin"]}><AdminAuditLogs /></ProtectedRoute>
+      </Route>
 
       {/* Room Admin */}
       <Route path="/room-admin">
@@ -146,6 +151,9 @@ function AppRoutes() {
       </Route>
       <Route path="/student/meetings">
         <ProtectedRoute allowedRoles={["student"]}><StudentMeetings /></ProtectedRoute>
+      </Route>
+      <Route path="/student/attendance">
+        <ProtectedRoute allowedRoles={["student"]}><StudentAttendance /></ProtectedRoute>
       </Route>
       <Route path="/student/leaderboard">
         <ProtectedRoute allowedRoles={["student"]}><StudentLeaderboard /></ProtectedRoute>

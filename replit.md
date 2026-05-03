@@ -93,6 +93,7 @@ Other students: `bilal@student.com`, `fatima@student.com`, `yusuf@student.com`, 
 - Academy Rooms management (create/view/subject color coding)
 - User Management (filter by role, suspend/activate)
 - Leaderboard & Referral stats
+- **Audit Logs** — login/logout/face-attendance events with IP, browser, timestamp; CSV export
 
 ### Room Admin
 - Room dashboard (stats, approval queue, top students)
@@ -107,13 +108,19 @@ Other students: `bilal@student.com`, `fatima@student.com`, `yusuf@student.com`, 
 - Course library with enroll, progress tracking
 - Lesson viewer with mark complete (+10 pts per lesson)
 - Live Jitsi sessions with auto attendance
+- **Face Recognition Attendance** (face-api.js, camera, face registration + daily check-in)
+- Attendance history calendar list with face-verified indicators
 - AI Study Tutor (Claude conversational chat)
 - Quiz system with immediate feedback and explanations
 - Leaderboard with personal rank highlight
 - Referral program (50 pts per referral)
 
 ## Database Tables
-`users`, `rooms`, `courses`, `lessons`, `lesson_progress`, `enrollments`, `quizzes`, `quiz_submissions`, `meetings`, `attendance`, `referrals`, `notifications`, `activity_log`, `chat_messages`, `announcements`, `course_ratings`, `polls`, `poll_votes`
+`users`, `rooms`, `courses`, `lessons`, `lesson_progress`, `enrollments`, `quizzes`, `quiz_submissions`, `meetings`, `attendance`, `referrals`, `notifications`, `activity_log`, `chat_messages`, `announcements`, `course_ratings`, `polls`, `poll_votes`, `audit_logs`, `daily_check_ins`
+
+### New columns on `users`
+- `face_descriptor` — JSON array of 128 floats (face-api.js embedding)
+- `last_login_at` — timestamp of most recent login
 
 ## Authentication
 - JWT stored as `aa_token` in localStorage

@@ -17,6 +17,8 @@ export const usersTable = pgTable("users", {
   referredByUserId: integer("referred_by_user_id"),
   points: integer("points").notNull().default(0),
   roomId: integer("room_id"),
+  faceDescriptor: text("face_descriptor"),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

@@ -10,3 +10,5 @@ export * from "./chat";
 export * from "./announcements";
 export * from "./ratings";
 export * from "./polls";
+export * from "./audit-logs";
+export * from "./daily-check-ins";

@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, Users, BookOpen, Video, BarChart2, GraduationCap,
   LogOut, Award, Layers, Brain, MessageSquare, ChevronLeft, ChevronRight,
-  Megaphone, BarChart, Settings, Hash,
+  Megaphone, BarChart, Settings, Hash, Shield, Camera,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,12 @@ export function Sidebar() {
         { href: "/admin/rooms", label: "Academy Rooms", icon: Layers },
         { href: "/admin/users", label: "User Management", icon: Users },
         { href: "/admin/referrals", label: "Leaderboards", icon: Award },
+      ],
+    },
+    {
+      title: "Security",
+      links: [
+        { href: "/admin/audit-logs", label: "Audit Logs", icon: Shield, badge: "NEW" },
       ],
     },
     {
@@ -75,6 +81,7 @@ export function Sidebar() {
         { href: "/student", label: "Dashboard", icon: LayoutDashboard, exact: true },
         { href: "/student/courses", label: "My Courses", icon: BookOpen },
         { href: "/student/meetings", label: "Live Sessions", icon: Video },
+        { href: "/student/attendance", label: "Attendance", icon: Camera, badge: "AI" },
         { href: "/student/ai-tutor", label: "AI Tutor", icon: Brain, badge: "AI" },
         { href: "/student/leaderboard", label: "Leaderboard", icon: Award },
         { href: "/student/referral", label: "Referrals", icon: MessageSquare },
