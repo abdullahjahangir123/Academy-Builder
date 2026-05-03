@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, Users, BookOpen, Video, BarChart2, GraduationCap,
   LogOut, Award, Layers, Brain, MessageSquare, ChevronLeft, ChevronRight,
-  Megaphone, BarChart, Settings, Hash, Shield, Camera,
+  Megaphone, BarChart, Settings, Hash, Shield, Camera, Mail,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -36,9 +36,16 @@ export function Sidebar() {
       ],
     },
     {
+      title: "Public Site",
+      links: [
+        { href: "/admin/inquiries", label: "Inquiries", icon: Mail },
+        { href: "/admin/institute-settings", label: "Institute Info", icon: Settings },
+      ],
+    },
+    {
       title: "Security",
       links: [
-        { href: "/admin/audit-logs", label: "Audit Logs", icon: Shield, badge: "NEW" },
+        { href: "/admin/audit-logs", label: "Audit Logs", icon: Shield },
       ],
     },
     {

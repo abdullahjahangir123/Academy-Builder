@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { instituteInfoTable, inquiriesTable } from "@workspace/db";
 import { authenticate, requireRole } from "../middlewares/auth.js";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 
 const router = Router();
 
@@ -32,6 +32,22 @@ router.post("/contact", async (req, res) => {
   }
   const [inquiry] = await db.insert(inquiriesTable).values({ name, email, message }).returning();
   res.status(201).json(inquiry);
+});
+
+router.get("/admin/inquiries", authenticate, requireRole("super_admin"), async (_req, res) => {
+  const rows = await db.select().from(inquiriesTable).orderBy(desc(inquiriesTable.createdAt));
+  res.json(rows);
+});
+
+router.patch("/admin/inquiries/:id/read", authenticate, requireRole("super_admin"), async (req, res) => {
+  const id = Number(req.params.id);
+  const [updated] = await db
+    .update(inquiriesTable)
+    .set({ status: "READ" })
+    .where(eq(inquiriesTable.id, id))
+    .returning();
+  if (!updated) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(updated);
 });
 
 export default router;
