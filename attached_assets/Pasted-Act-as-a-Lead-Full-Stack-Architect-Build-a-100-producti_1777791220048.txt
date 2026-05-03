@@ -1,0 +1,172 @@
+Act as a Lead Full-Stack Architect. Build a 100% production-ready Learning Management System (LMS) called "AI Academy". The app must be robust, bug-free, and feature-rich with a high-end professional UI using Dark Mode, Glassmorphism effects, Tailwind CSS, and Framer Motion animations.
+
+===== TECH STACK =====
+- Framework: Next.js 14 (App Router)
+- Database: PostgreSQL with Prisma ORM (zero data loss on refresh)
+- Auth: NextAuth.js with Referral Code logic
+- UI: Tailwind CSS + Framer Motion + Shadcn/UI components
+- File Uploads: Cloudinary or UploadThing
+- Real-time: Ably or Socket.io
+- Video: Stream.io or Daily.co SDK
+
+===== BRANDING & UI =====
+- App Name: "AI Academy" with a sleek logo
+- Color Scheme: Deep navy/black dark mode with purple/violet accent colors
+- Layout: Slack-style sidebar navigation with collapsible rooms list
+- Effects: Glassmorphism cards, smooth Framer Motion transitions
+- Loaders: Skeleton loaders on all data-fetching pages
+- Notifications: Toast notifications for every user action
+  (e.g. "Room Created", "Attendance Marked", "Login Successful")
+- Fully responsive (mobile + desktop)
+
+===== 1. CORE INFRASTRUCTURE =====
+- PostgreSQL + Prisma ORM for all data
+- Schema Relations: Users -> Rooms -> Messages -> Attendance -> Feedback
+- NextAuth.js for secure login/logout with JWT sessions
+- Referral Code system during registration
+- Role-based access: SUPER_ADMIN, TEACHER (room-admin), STUDENT
+
+===== 2. USER PROFILES =====
+- Profile picture upload (Cloudinary/UploadThing)
+- Editable: Name, Roll Number, Bio
+- Student & Teacher dashboards with activity logs
+- Account settings page per user
+
+===== 3. SLACK-STYLE COMMUNITY ROOMS =====
+Admins create "Study Rooms". Each room includes:
+- Persistent real-time chat (WebSockets/Ably) with history
+- Image & document sharing in chat
+- Pinned Announcements section
+- Interactive Polls/Votes for students
+- Integrated Video Calling (Stream.io or Daily.co) inside rooms
+
+===== 4. TEACHER FEEDBACK & RATING SYSTEM =====
+- Students rate teachers at end of each class/course (1-5 stars + written review)
+- Super Admin can view all feedback in admin panel for quality audit
+
+===== 5. FACE RECOGNITION ATTENDANCE SYSTEM =====
+This is the most important new feature. Build a complete AI-powered attendance system:
+
+a) HOW IT WORKS:
+   - Student opens the Attendance page
+   - Camera turns ON automatically via browser (getUserMedia API)
+   - Student's live face is captured and compared against their stored profile picture
+   - If face matches (using face-api.js library), attendance is marked as PRESENT
+   - If face does not match or camera is blocked, attendance is NOT marked
+   - Student cannot mark attendance without camera access
+
+b) TECH IMPLEMENTATION:
+   - Use face-api.js (client-side face detection & recognition, no external API needed)
+   - Load models: ssdMobilenetv1, faceLandmark68Net, faceRecognitionNet
+   - On first registration, generate and store a face descriptor from profile picture
+   - On attendance: capture frame -> detect face -> compare descriptor -> mark if match
+   - Show live camera feed with a face-detection bounding box overlay
+
+c) DATABASE (add to Prisma schema):
+   model Attendance {
+     id          String   @id @default(cuid())
+     userId      String
+     user        User     @relation(fields: [userId], references: [id])
+     roomId      String?
+     room        Room?    @relation(fields: [roomId], references: [id])
+     date        DateTime @default(now())
+     status      String   (PRESENT / ABSENT / LATE)
+     markedAt    DateTime @default(now())
+     faceVerified Boolean @default(false)
+     @@unique([userId, date])
+   }
+
+d) ATTENDANCE UI:
+   - Clean attendance page with live camera box (rounded, glowing border)
+   - Status indicator: "Face Detected" (green) / "No Face Found" (red)
+   - "Mark My Attendance" button activates only after face is verified
+   - Show today's attendance status after marking
+   - Students can view their own attendance history (calendar view)
+
+===== 6. ADMIN PANEL (/admin) — SUPER ADMIN =====
+Build a powerful /admin panel with these sections:
+
+a) DASHBOARD: Stats cards showing total users, rooms, messages today, attendance today
+
+b) USER MANAGEMENT:
+   - List all users with role, join date, last login time
+   - Ban/unban users, change roles
+
+c) ROOM MANAGEMENT:
+   - Create/delete/edit rooms
+   - View room activity
+
+d) ATTENDANCE MANAGEMENT (NEW):
+   - Full attendance table: Student Name | Room | Date | Time | Status | Face Verified
+   - Filter by date, room, student
+   - Export attendance as CSV
+   - See who is present/absent today in real-time
+
+e) LOGIN/LOGOUT AUDIT LOGS (NEW - CRITICAL FEATURE):
+   Add to Prisma schema:
+   model AuditLog {
+     id        String   @id @default(cuid())
+     userId    String
+     user      User     @relation(fields: [userId], references: [id])
+     action    String   (LOGIN / LOGOUT / ATTENDANCE_MARKED / ROOM_JOINED)
+     ipAddress String?
+     userAgent String?
+     timestamp DateTime @default(now())
+   }
+
+   Admin panel shows:
+   - Who logged in: Name, Email, Role
+   - Login time (exact timestamp)
+   - Logout time (exact timestamp)
+   - Session duration
+   - IP address and device info
+   - Filter logs by user, date range, action type
+   - Real-time updates when someone logs in/out
+
+f) FEEDBACK AUDIT: View all teacher ratings and reviews
+
+===== 7. TEACHER PANEL (/room-admin) =====
+- Teacher dashboard showing their assigned rooms
+- Can take attendance manually (override) if face fails
+- View feedback/ratings received
+- Manage room announcements and polls
+
+===== 8. DATABASE SEED (seed.ts) =====
+Create a seed file that generates:
+- Super Admin: email: admin@aiacademy.com | password: Admin@123
+- Force password change on first login flag
+- 2 sample Study Rooms
+- 3 sample students with profile pictures
+- Sample attendance records for testing
+
+===== 9. FOLDER STRUCTURE =====
+/app
+  /admin          -> Super Admin panel
+  /room-admin     -> Teacher panel
+  /rooms          -> Student room view
+  /attendance     -> Face recognition attendance page
+  /profile        -> User profile & settings
+  /api            -> All API routes
+/components
+  /ui             -> Reusable UI components
+  /attendance     -> Camera + face-api components
+  /chat           -> Room chat components
+/lib
+  /prisma.ts      -> Prisma client
+  /auth.ts        -> NextAuth config
+  /face.ts        -> face-api.js helpers
+/prisma
+  schema.prisma   -> Full DB schema
+  seed.ts         -> Seeder
+
+===== 10. IMPORTANT RULES =====
+- NO data loss on page refresh (everything in PostgreSQL)
+- ALL pages must have loading skeletons
+- ALL actions must show toast notifications
+- Face attendance must work in browser without any paid API
+- Audit logs must be created automatically on every login/logout
+- Admin panel must be protected (only SUPER_ADMIN role can access)
+- Use environment variables for all secrets (.env.local)
+- Provide complete README.md with setup instructions
+
+Start by generating the complete Prisma schema, then the full Next.js app structure.
