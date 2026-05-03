@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { Search, Clock, DollarSign, Tag, ArrowRight, Sparkles } from "lucide-react";
+import { Search, Clock, ArrowRight, Sparkles, BadgeCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import PublicLayout from "@/components/layout/PublicLayout";
 
-const courses = [
+export const ALL_COURSES = [
   {
     slug: "web-development-bootcamp",
     title: "Web Development Bootcamp",
@@ -17,37 +16,45 @@ const courses = [
     category: "Development",
     desc: "Build modern, responsive websites and web applications using HTML, CSS, JavaScript, React, and Node.js.",
     badge: "Most Popular",
-    badgeColor: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+    thumbnailGrad: "from-blue-600 to-blue-400",
+    thumbnailIcon: "💻",
+    admissionOpen: true,
   },
   {
     slug: "data-science-python",
     title: "Data Science with Python",
     duration: "4 months",
     price: "Rs. 20,000",
-    category: "Data",
+    category: "Development",
     desc: "Learn Python, pandas, NumPy, and machine learning foundations to analyse real-world datasets.",
     badge: null,
-    badgeColor: "",
+    thumbnailGrad: "from-violet-600 to-violet-400",
+    thumbnailIcon: "📊",
+    admissionOpen: true,
   },
   {
     slug: "ui-ux-design-mastery",
     title: "UI/UX Design Mastery",
     duration: "3 months",
     price: "Rs. 15,000",
-    category: "Design",
+    category: "Designing",
     desc: "Master Figma, user research, wireframing, and prototype design for apps and websites.",
     badge: null,
-    badgeColor: "",
+    thumbnailGrad: "from-pink-600 to-rose-400",
+    thumbnailIcon: "🎨",
+    admissionOpen: true,
   },
   {
     slug: "digital-marketing-pro",
     title: "Digital Marketing Pro",
     duration: "2 months",
     price: "Rs. 12,000",
-    category: "Marketing",
+    category: "Development",
     desc: "Social media marketing, SEO, Google Ads, and analytics to grow any brand online.",
     badge: "Fast Track",
-    badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+    thumbnailGrad: "from-amber-600 to-orange-400",
+    thumbnailIcon: "📈",
+    admissionOpen: true,
   },
   {
     slug: "mobile-app-development",
@@ -57,40 +64,131 @@ const courses = [
     category: "Development",
     desc: "Build iOS and Android apps using React Native with backend integration and deployment.",
     badge: null,
-    badgeColor: "",
+    thumbnailGrad: "from-cyan-600 to-blue-400",
+    thumbnailIcon: "📱",
+    admissionOpen: false,
   },
   {
     slug: "ai-machine-learning",
     title: "AI & Machine Learning",
     duration: "6 months",
     price: "Rs. 30,000",
-    category: "AI",
+    category: "Development",
     desc: "Deep learning, neural networks, NLP, and production AI deployment using TensorFlow and PyTorch.",
     badge: "New",
-    badgeColor: "bg-primary/20 text-primary border-primary/30",
+    thumbnailGrad: "from-emerald-600 to-teal-400",
+    thumbnailIcon: "🤖",
+    admissionOpen: true,
+  },
+  {
+    slug: "networking-fundamentals",
+    title: "Networking Fundamentals",
+    duration: "3 months",
+    price: "Rs. 18,000",
+    category: "Networking",
+    desc: "Cisco-certified networking course covering LAN/WAN, TCP/IP, routing, switching, and network security.",
+    badge: "Cisco Certified",
+    thumbnailGrad: "from-sky-600 to-blue-400",
+    thumbnailIcon: "🌐",
+    admissionOpen: true,
+  },
+  {
+    slug: "motor-bike-repairing",
+    title: "Motor Bike Repairing",
+    duration: "4 months",
+    price: "Rs. 8,000",
+    category: "Vocational Training Courses",
+    desc: "Hands-on motor bike repair and maintenance course covering engine overhaul, electrical systems, and diagnostics.",
+    badge: "Admission Open",
+    thumbnailGrad: "from-red-600 to-orange-500",
+    thumbnailIcon: "🏍️",
+    admissionOpen: true,
+  },
+  {
+    slug: "health-safety-environment",
+    title: "Health, Safety and Environment (HSE)",
+    duration: "3 months",
+    price: "Rs. 10,000",
+    category: "Vocational Training Courses",
+    desc: "HSE course outline: 1) Introduction 2) Fire Prevention 3) Accident Prevention. Industry-recognised safety certification.",
+    badge: "Admission Open",
+    thumbnailGrad: "from-green-600 to-emerald-400",
+    thumbnailIcon: "🦺",
+    admissionOpen: true,
+  },
+  {
+    slug: "domestic-electrician",
+    title: "Domestic Electrician",
+    duration: "4 months",
+    price: "Rs. 9,000",
+    category: "Vocational Training Courses",
+    desc: "Key course highlights: Domestic wiring and installation safety, tools and protective equipment, and fault diagnosis.",
+    badge: "Admission Open",
+    thumbnailGrad: "from-yellow-500 to-amber-400",
+    thumbnailIcon: "⚡",
+    admissionOpen: true,
   },
 ];
 
-const categoryColors: Record<string, string> = {
-  Development: "text-blue-400 bg-blue-400/10",
-  Data: "text-violet-400 bg-violet-400/10",
-  Design: "text-pink-400 bg-pink-400/10",
-  Marketing: "text-amber-400 bg-amber-400/10",
-  AI: "text-emerald-400 bg-emerald-400/10",
-};
+const CATEGORIES = ["All", "Development", "Designing", "Networking", "Vocational Training Courses"];
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 
+function CourseCard({ course }: { course: typeof ALL_COURSES[0] }) {
+  return (
+    <Card className="card-hover glass border-white/10 h-full flex flex-col overflow-hidden">
+      {/* Thumbnail */}
+      <div className={`relative h-44 bg-gradient-to-br ${course.thumbnailGrad} flex items-center justify-center overflow-hidden`}>
+        <span className="text-6xl select-none">{course.thumbnailIcon}</span>
+        {/* Admission Open ribbon */}
+        {course.admissionOpen && (
+          <div className="absolute top-3 right-0 bg-red-500 text-white text-[10px] font-black px-3 py-1 shadow-lg flex items-center gap-1 rounded-l-full">
+            <BadgeCheck className="w-3 h-3" /> ADMISSION OPEN
+          </div>
+        )}
+        {course.badge && course.badge !== "Admission Open" && (
+          <div className="absolute top-3 left-3 bg-black/40 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-1 rounded-full border border-white/20">
+            {course.badge}
+          </div>
+        )}
+      </div>
+
+      <CardContent className="p-5 flex flex-col flex-1 space-y-3">
+        <div>
+          <h3 className="text-base font-bold leading-tight mb-1">{course.title}</h3>
+          <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{course.desc}</p>
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Clock className="w-3.5 h-3.5 text-primary" />
+          <span>Duration: <span className="font-semibold text-foreground">{course.duration}</span></span>
+        </div>
+
+        <div className="flex gap-2 mt-auto pt-2">
+          <Button asChild className="flex-1 h-9 text-sm">
+            <Link href="/register">Enroll Now</Link>
+          </Button>
+          <Button asChild variant="outline" className="h-9 px-3 text-sm">
+            <Link href={`/courses/${course.slug}`}>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function CoursesPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const categories = useMemo(() => ["All", ...Array.from(new Set(courses.map((c) => c.category)))], []);
-  const filtered = courses.filter(
+
+  const filtered = useMemo(() => ALL_COURSES.filter(
     (c) =>
       (category === "All" || c.category === category) &&
       c.title.toLowerCase().includes(search.toLowerCase())
-  );
+  ), [search, category]);
 
   return (
     <PublicLayout>
@@ -100,21 +198,21 @@ export default function CoursesPage() {
         <div className="relative max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold mb-6 uppercase tracking-widest">
             <Sparkles className="w-3.5 h-3.5" />
-            All Courses
+            Browse All Courses
           </div>
           <h1 className="text-5xl font-black mb-4">
-            Find Your <span className="gradient-text">Perfect Course</span>
+            Browse Our <span className="gradient-text">Top Courses</span>
           </h1>
           <p className="text-muted-foreground text-lg">
-            Six industry-focused tracks designed to take you from beginner to job-ready professional.
+            {ALL_COURSES.length} industry-focused tracks designed to take you from beginner to job-ready professional.
           </p>
         </div>
       </section>
 
       {/* Filters */}
       <section className="max-w-7xl mx-auto px-6 pb-8">
-        <div className="flex flex-wrap gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+        <div className="flex flex-wrap gap-3 items-center">
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               className="pl-9 h-10"
@@ -124,14 +222,14 @@ export default function CoursesPage() {
             />
           </div>
           <div className="flex gap-2 flex-wrap">
-            {categories.map((cat) => (
+            {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setCategory(cat)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 border ${
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-150 border ${
                   category === cat
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "border-border text-muted-foreground hover:text-foreground hover:border-white/20"
+                    ? "bg-primary text-white border-primary"
+                    : "border-white/10 bg-white/3 text-muted-foreground hover:text-foreground hover:border-white/20"
                 }`}
               >
                 {cat}
@@ -160,39 +258,7 @@ export default function CoursesPage() {
           >
             {filtered.map((course) => (
               <motion.div key={course.slug} variants={fadeUp}>
-                <Card className="card-hover glass border-white/10 h-full flex flex-col">
-                  <CardContent className="p-6 flex flex-col flex-1 space-y-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${categoryColors[course.category] ?? "text-muted-foreground bg-muted"}`}>
-                        <Tag className="w-3 h-3" />
-                        {course.category}
-                      </span>
-                      {course.badge && (
-                        <Badge variant="outline" className={`text-xs border ${course.badgeColor}`}>
-                          {course.badge}
-                        </Badge>
-                      )}
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold mb-2">{course.title}</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{course.desc}</p>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{course.duration}</span>
-                      <span className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" />{course.price}</span>
-                    </div>
-                    <div className="flex gap-2 mt-auto pt-2">
-                      <Button asChild className="flex-1">
-                        <Link href={`/courses/${course.slug}`}>
-                          View Details <ArrowRight className="w-4 h-4 ml-1" />
-                        </Link>
-                      </Button>
-                      <Button asChild variant="outline">
-                        <Link href="/register">Enroll</Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <CourseCard course={course} />
               </motion.div>
             ))}
           </motion.div>

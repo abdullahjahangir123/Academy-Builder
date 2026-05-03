@@ -1,16 +1,14 @@
 import { useParams, Link } from "wouter";
 import { motion } from "framer-motion";
-import { Clock, DollarSign, CheckCircle2, ArrowLeft, BookOpen, Users, Award, ArrowRight, Sparkles } from "lucide-react";
+import { Clock, CheckCircle2, ArrowLeft, BookOpen, Users, Award, ArrowRight, Sparkles, BadgeCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import PublicLayout from "@/components/layout/PublicLayout";
 
 const COURSES: Record<string, {
   title: string; category: string; duration: string; price: string;
-  desc: string; badge?: string;
+  desc: string; badge?: string; thumbnailGrad: string; thumbnailIcon: string;
   outcomes: string[]; modules: { title: string; topics: string[] }[];
-  highlight: string;
 }> = {
   "web-development-bootcamp": {
     title: "Web Development Bootcamp",
@@ -18,7 +16,8 @@ const COURSES: Record<string, {
     duration: "6 months",
     price: "Rs. 25,000",
     badge: "Most Popular",
-    highlight: "from-blue-500/20 to-blue-500/5",
+    thumbnailGrad: "from-blue-600 to-blue-400",
+    thumbnailIcon: "💻",
     desc: "A comprehensive, hands-on programme covering frontend and backend web development from scratch to deployment.",
     outcomes: [
       "Build complete, responsive websites using HTML5, CSS3, and JavaScript",
@@ -39,10 +38,11 @@ const COURSES: Record<string, {
   },
   "data-science-python": {
     title: "Data Science with Python",
-    category: "Data",
+    category: "Development",
     duration: "4 months",
     price: "Rs. 20,000",
-    highlight: "from-violet-500/20 to-violet-500/5",
+    thumbnailGrad: "from-violet-600 to-violet-400",
+    thumbnailIcon: "📊",
     desc: "Learn to collect, clean, analyse, and visualise data using Python's powerful data science ecosystem.",
     outcomes: [
       "Write proficient Python code for data analysis",
@@ -61,10 +61,11 @@ const COURSES: Record<string, {
   },
   "ui-ux-design-mastery": {
     title: "UI/UX Design Mastery",
-    category: "Design",
+    category: "Designing",
     duration: "3 months",
     price: "Rs. 15,000",
-    highlight: "from-pink-500/20 to-pink-500/5",
+    thumbnailGrad: "from-pink-600 to-rose-400",
+    thumbnailIcon: "🎨",
     desc: "Master the complete design process from user research to high-fidelity prototypes using industry-standard tools.",
     outcomes: [
       "Conduct user interviews and usability testing",
@@ -83,11 +84,12 @@ const COURSES: Record<string, {
   },
   "digital-marketing-pro": {
     title: "Digital Marketing Pro",
-    category: "Marketing",
+    category: "Development",
     duration: "2 months",
     price: "Rs. 12,000",
     badge: "Fast Track",
-    highlight: "from-amber-500/20 to-amber-500/5",
+    thumbnailGrad: "from-amber-600 to-orange-400",
+    thumbnailIcon: "📈",
     desc: "A fast-track course covering every major digital marketing channel — from SEO to paid ads to social media.",
     outcomes: [
       "Develop a complete digital marketing strategy",
@@ -109,7 +111,8 @@ const COURSES: Record<string, {
     category: "Development",
     duration: "5 months",
     price: "Rs. 22,000",
-    highlight: "from-blue-500/20 to-blue-500/5",
+    thumbnailGrad: "from-cyan-600 to-blue-400",
+    thumbnailIcon: "📱",
     desc: "Build production-ready iOS and Android applications using React Native, from UI to backend integration.",
     outcomes: [
       "Set up a full React Native development environment",
@@ -128,11 +131,12 @@ const COURSES: Record<string, {
   },
   "ai-machine-learning": {
     title: "AI & Machine Learning",
-    category: "AI",
+    category: "Development",
     duration: "6 months",
     price: "Rs. 30,000",
     badge: "New",
-    highlight: "from-emerald-500/20 to-emerald-500/5",
+    thumbnailGrad: "from-emerald-600 to-teal-400",
+    thumbnailIcon: "🤖",
     desc: "A deep dive into modern AI and machine learning — from classical algorithms to neural networks and production deployment.",
     outcomes: [
       "Understand and implement classical ML algorithms",
@@ -148,6 +152,102 @@ const COURSES: Record<string, {
       { title: "Module 3: Computer Vision", topics: ["CNNs", "Transfer learning", "Image classification", "Object detection"] },
       { title: "Module 4: NLP", topics: ["Text preprocessing", "Transformers", "BERT fine-tuning", "LLM APIs"] },
       { title: "Module 5: MLOps & Deployment", topics: ["FastAPI model serving", "Docker", "CI/CD for ML", "Monitoring"] },
+    ],
+  },
+  "networking-fundamentals": {
+    title: "Networking Fundamentals",
+    category: "Networking",
+    duration: "3 months",
+    price: "Rs. 18,000",
+    badge: "Cisco Certified",
+    thumbnailGrad: "from-sky-600 to-blue-400",
+    thumbnailIcon: "🌐",
+    desc: "Cisco-certified networking course covering LAN/WAN, TCP/IP, routing, switching, and network security basics.",
+    outcomes: [
+      "Understand core networking concepts and protocols",
+      "Configure routers and switches using Cisco IOS",
+      "Design and implement LAN/WAN infrastructure",
+      "Apply network security fundamentals",
+      "Prepare for the Cisco CCNA certification exam",
+      "Troubleshoot common network issues",
+    ],
+    modules: [
+      { title: "Module 1: Networking Basics", topics: ["OSI & TCP/IP models", "IP addressing", "Subnetting", "Network devices"] },
+      { title: "Module 2: Routing & Switching", topics: ["VLANs", "STP", "Static & dynamic routing", "OSPF"] },
+      { title: "Module 3: Network Security", topics: ["Firewalls", "ACLs", "VPNs", "Network monitoring"] },
+      { title: "Module 4: CCNA Prep", topics: ["Cisco IOS basics", "Troubleshooting", "Practice labs", "Exam strategies"] },
+    ],
+  },
+  "motor-bike-repairing": {
+    title: "Motor Bike Repairing",
+    category: "Vocational Training",
+    duration: "4 months",
+    price: "Rs. 8,000",
+    badge: "Admission Open",
+    thumbnailGrad: "from-red-600 to-orange-500",
+    thumbnailIcon: "🏍️",
+    desc: "Hands-on motor bike repair and maintenance course covering engine overhaul, electrical systems, and diagnostics for professional mechanics.",
+    outcomes: [
+      "Identify and service all major motor bike components",
+      "Perform engine overhaul and rebuild",
+      "Diagnose and repair electrical faults",
+      "Service fuel systems and carburettors",
+      "Work on braking and suspension systems",
+      "Start your own workshop or join a reputed garage",
+    ],
+    modules: [
+      { title: "Module 1: Engine Fundamentals", topics: ["2-stroke vs 4-stroke", "Engine components", "Basic tools", "Safety practices"] },
+      { title: "Module 2: Engine Overhaul", topics: ["Dismantling & assembly", "Piston & valves", "Crankshaft", "Gaskets & seals"] },
+      { title: "Module 3: Electrical Systems", topics: ["Wiring diagrams", "Battery & charging", "Ignition system", "Lighting"] },
+      { title: "Module 4: Maintenance & Diagnostics", topics: ["Routine servicing", "Fuel system", "Brakes & suspension", "Fault diagnosis"] },
+    ],
+  },
+  "health-safety-environment": {
+    title: "Health, Safety and Environment (HSE)",
+    category: "Vocational Training",
+    duration: "3 months",
+    price: "Rs. 10,000",
+    badge: "Admission Open",
+    thumbnailGrad: "from-green-600 to-emerald-400",
+    thumbnailIcon: "🦺",
+    desc: "An industry-recognised HSE course covering fire prevention, accident prevention, risk assessment, and occupational safety standards.",
+    outcomes: [
+      "Understand core HSE regulations and standards",
+      "Identify workplace hazards and conduct risk assessments",
+      "Implement fire prevention and emergency procedures",
+      "Apply accident prevention techniques",
+      "Use personal protective equipment correctly",
+      "Qualify for HSE officer roles in construction and industry",
+    ],
+    modules: [
+      { title: "Module 1: Introduction to HSE", topics: ["HSE legislation", "Workplace health", "Safety culture", "PPE"] },
+      { title: "Module 2: Fire Prevention", topics: ["Fire triangle", "Fire classes", "Extinguisher types", "Evacuation drills"] },
+      { title: "Module 3: Accident Prevention", topics: ["Hazard identification", "Risk assessment", "Incident reporting", "COSHH"] },
+      { title: "Module 4: Environmental Safety", topics: ["Waste management", "Chemical handling", "Environmental regulations", "HSE audits"] },
+    ],
+  },
+  "domestic-electrician": {
+    title: "Domestic Electrician",
+    category: "Vocational Training",
+    duration: "4 months",
+    price: "Rs. 9,000",
+    badge: "Admission Open",
+    thumbnailGrad: "from-yellow-500 to-amber-400",
+    thumbnailIcon: "⚡",
+    desc: "Key course highlights: Domestic wiring and installation safety, tools and protective equipment, and fault diagnosis for home electrical systems.",
+    outcomes: [
+      "Read and understand electrical wiring diagrams",
+      "Install domestic electrical circuits safely",
+      "Wire switches, sockets, and distribution boards",
+      "Diagnose and repair common electrical faults",
+      "Comply with electrical safety regulations",
+      "Start a career as a certified domestic electrician",
+    ],
+    modules: [
+      { title: "Module 1: Electrical Fundamentals", topics: ["Ohm's Law", "AC/DC circuits", "Electrical tools", "Safety regulations"] },
+      { title: "Module 2: Domestic Wiring", topics: ["Wiring systems", "Cable selection", "Conduit installation", "Circuit design"] },
+      { title: "Module 3: Installations", topics: ["Switches & sockets", "Distribution boards", "MCBs & RCDs", "Earthing systems"] },
+      { title: "Module 4: Fault Diagnosis", topics: ["Test equipment", "Fault finding", "Repairs & replacements", "Safety checks"] },
     ],
   },
 };
@@ -174,36 +274,36 @@ export default function CourseDetailPage() {
 
   return (
     <PublicLayout>
-      {/* Hero */}
-      <section className={`relative overflow-hidden py-20 px-6 bg-gradient-to-br ${course.highlight}`}>
+      {/* Thumbnail Hero */}
+      <section className={`relative overflow-hidden py-20 px-6 bg-gradient-to-br ${course.thumbnailGrad}`}>
         <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
+        <div className="absolute right-8 top-1/2 -translate-y-1/2 text-[130px] opacity-15 select-none pointer-events-none">{course.thumbnailIcon}</div>
         <div className="relative max-w-5xl mx-auto">
-          <Link href="/courses" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors">
+          <Link href="/courses" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Courses
           </Link>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
             <div className="flex flex-wrap items-center gap-3 mb-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-primary px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+              <span className="text-xs font-semibold uppercase tracking-wider text-white/90 px-3 py-1 rounded-full bg-white/15 border border-white/20">
                 {course.category}
               </span>
               {course.badge && (
-                <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400">
-                  {course.badge}
-                </Badge>
+                <span className="text-xs font-bold text-white px-3 py-1 rounded-full bg-red-500/80 border border-red-400/40 flex items-center gap-1">
+                  <BadgeCheck className="w-3 h-3" />{course.badge}
+                </span>
               )}
             </div>
-            <h1 className="text-4xl lg:text-5xl font-black mb-4">{course.title}</h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mb-6">{course.desc}</p>
-            <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground mb-8">
-              <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" />{course.duration}</span>
-              <span className="flex items-center gap-2"><DollarSign className="w-4 h-4 text-primary" />{course.price}</span>
-              <span className="flex items-center gap-2"><Users className="w-4 h-4 text-primary" />Batch starting soon</span>
+            <h1 className="text-4xl lg:text-5xl font-black mb-4 text-white">{course.title}</h1>
+            <p className="text-lg text-white/80 max-w-2xl mb-6">{course.desc}</p>
+            <div className="flex flex-wrap items-center gap-6 text-sm text-white/70 mb-8">
+              <span className="flex items-center gap-2"><Clock className="w-4 h-4" />Duration: <strong className="text-white">{course.duration}</strong></span>
+              <span className="flex items-center gap-2"><Users className="w-4 h-4" />Batch starting soon</span>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="bg-white text-gray-900 hover:bg-white/90 font-bold">
                 <Link href="/register">Enroll Now <ArrowRight className="w-4 h-4 ml-2" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10">
                 <Link href="/contact">Ask a Question</Link>
               </Button>
             </div>

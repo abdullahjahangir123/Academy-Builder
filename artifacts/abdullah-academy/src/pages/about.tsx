@@ -92,7 +92,7 @@ export default function AboutPage() {
       {/* Stats bar */}
       <section className="border-y border-white/8 bg-white/2 py-10 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          {[["500+", "Students Trained"], ["6+", "Courses"], ["95%", "Job Placement"], ["15+", "Expert Teachers"]].map(([num, label]) => (
+          {[["500+", "Students Trained"], ["10+", "Courses"], ["95%", "Job Placement"], ["15+", "Expert Teachers"]].map(([num, label]) => (
             <div key={label} className="text-center">
               <p className="text-3xl font-black text-primary">{num}</p>
               <p className="text-sm text-muted-foreground mt-1">{label}</p>

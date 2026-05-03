@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const perks = [
-  "Access to 6+ professional courses",
+  "Access to 10+ professional courses",
   "Live interactive sessions with expert teachers",
   "AI-powered personal tutor",
   "Gamified progress with leaderboard",
@@ -129,6 +129,7 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  autoComplete="new-password"
                   className="h-11 pr-11"
                 />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
