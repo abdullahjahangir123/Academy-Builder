@@ -14,3 +14,5 @@ export * from "./audit-logs";
 export * from "./daily-check-ins";
 export * from "./institute-info";
 export * from "./inquiries";
+export * from "./public-courses";
+export * from "./site-content";

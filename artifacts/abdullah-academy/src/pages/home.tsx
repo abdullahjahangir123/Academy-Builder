@@ -12,9 +12,9 @@ import { ALL_COURSES } from "@/pages/courses";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const FEATURED = ALL_COURSES.filter((c) =>
-  ["motor-bike-repairing", "health-safety-environment", "domestic-electrician"].includes(c.slug)
-);
+const FEATURED_SLUGS = ["motor-bike-repairing", "health-safety-environment", "domestic-electrician"];
+
+const STATIC_FEATURED = ALL_COURSES.filter((c) => FEATURED_SLUGS.includes(c.slug));
 
 const heroHighlights = [
   { icon: Globe, title: "150+ Startups", desc: "Launched globally" },
@@ -72,9 +72,17 @@ const fadeUp = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transi
 
 interface InstituteInfo { phone: string; email: string; address: string; hours: string; mapEmbed: string; }
 
+type ApiCourse = {
+  slug: string; title: string; duration: string; price: number | string;
+  category: string; description?: string; desc?: string;
+  thumbnailGrad: string; thumbnailIcon: string; admissionOpen: boolean; badge?: string | null;
+};
+
 export default function HomePage() {
   const [index, setIndex] = useState(0);
   const [info, setInfo] = useState<InstituteInfo | null>(null);
+  const [featured, setFeatured] = useState(STATIC_FEATURED);
+  const [totalCourses, setTotalCourses] = useState(ALL_COURSES.length);
 
   useEffect(() => {
     const id = window.setInterval(() => setIndex((i) => (i + 1) % testimonials.length), 4000);
@@ -85,6 +93,29 @@ export default function HomePage() {
     fetch(`${BASE}/api/institute-info`)
       .then((r) => r.ok ? r.json() : null)
       .then((d) => d && setInfo(d))
+      .catch(() => {});
+
+    fetch(`${BASE}/api/website/courses`)
+      .then((r) => r.ok ? r.json() : Promise.reject())
+      .then((data: ApiCourse[]) => {
+        if (!Array.isArray(data) || data.length === 0) return;
+        setTotalCourses(data.length);
+        const feat = data.filter((c) => FEATURED_SLUGS.includes(c.slug));
+        if (feat.length > 0) {
+          setFeatured(feat.map((c) => ({
+            slug: c.slug,
+            title: c.title,
+            duration: c.duration,
+            price: typeof c.price === "number" ? `Rs. ${c.price.toLocaleString()}` : String(c.price),
+            category: c.category,
+            desc: c.desc ?? c.description ?? "",
+            badge: c.badge ?? null,
+            thumbnailGrad: c.thumbnailGrad,
+            thumbnailIcon: c.thumbnailIcon,
+            admissionOpen: c.admissionOpen,
+          })));
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -192,7 +223,7 @@ export default function HomePage() {
 
         {/* Vocational featured courses (from reference) */}
         <motion.div variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true }} className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
-          {FEATURED.map((course) => (
+          {featured.map((course) => (
             <motion.div key={course.slug} variants={fadeUp}>
               <Card className="card-hover glass border-white/10 h-full flex flex-col overflow-hidden">
                 {/* Thumbnail */}
@@ -229,7 +260,7 @@ export default function HomePage() {
 
         <div className="text-center">
           <Button asChild size="lg" variant="outline" className="font-semibold">
-            <Link href="/courses">View All {ALL_COURSES.length} Courses <ArrowRight className="w-4 h-4 ml-2" /></Link>
+            <Link href="/courses">View All {totalCourses} Courses <ArrowRight className="w-4 h-4 ml-2" /></Link>
           </Button>
         </div>
       </section>

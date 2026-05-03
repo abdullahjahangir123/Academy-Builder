@@ -19,6 +19,7 @@ import pollsRouter from "./polls.js";
 import auditLogsRouter from "./audit-logs.js";
 import chatbotRouter from "./chatbot.js";
 import instituteRouter from "./institute.js";
+import websiteCmsRouter from "./website-cms.js";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(pollsRouter);
 router.use(auditLogsRouter);
 router.use(chatbotRouter);
 router.use(instituteRouter);
+router.use(websiteCmsRouter);
 
 export default router;

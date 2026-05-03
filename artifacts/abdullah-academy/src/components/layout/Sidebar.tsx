@@ -4,6 +4,7 @@ import {
   LayoutDashboard, Users, BookOpen, Video, BarChart2, GraduationCap,
   LogOut, Award, Layers, Brain, MessageSquare, ChevronLeft, ChevronRight,
   Megaphone, BarChart, Settings, Hash, Shield, Camera, Mail,
+  Globe, Home, Info, Palette,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,16 @@ export function Sidebar() {
         { href: "/admin/rooms", label: "Academy Rooms", icon: Layers },
         { href: "/admin/users", label: "User Management", icon: Users },
         { href: "/admin/referrals", label: "Leaderboards", icon: Award },
+      ],
+    },
+    {
+      title: "Website CMS",
+      links: [
+        { href: "/admin/website", label: "CMS Dashboard", icon: Globe, exact: true },
+        { href: "/admin/website/courses", label: "Course Manager", icon: BookOpen },
+        { href: "/admin/website/homepage", label: "Homepage", icon: Home },
+        { href: "/admin/website/about", label: "About Page", icon: Info },
+        { href: "/admin/website/theme", label: "Theme & Branding", icon: Palette },
       ],
     },
     {

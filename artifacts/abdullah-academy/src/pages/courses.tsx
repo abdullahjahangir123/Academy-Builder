@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { Search, Clock, ArrowRight, Sparkles, BadgeCheck } from "lucide-react";
+import { Search, Clock, ArrowRight, Sparkles, BadgeCheck, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import PublicLayout from "@/components/layout/PublicLayout";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 export const ALL_COURSES = [
   {
@@ -135,6 +137,35 @@ const CATEGORIES = ["All", "Development", "Designing", "Networking", "Vocational
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const fadeUp = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 
+type CourseItem = {
+  slug: string;
+  title: string;
+  duration: string;
+  price: string | number;
+  category: string;
+  desc?: string;
+  description?: string;
+  badge?: string | null;
+  thumbnailGrad: string;
+  thumbnailIcon: string;
+  admissionOpen: boolean;
+};
+
+function normaliseCourse(c: CourseItem): typeof ALL_COURSES[0] {
+  return {
+    slug: c.slug,
+    title: c.title,
+    duration: c.duration,
+    price: typeof c.price === "number" ? `Rs. ${c.price.toLocaleString()}` : String(c.price),
+    category: c.category,
+    desc: c.desc ?? c.description ?? "",
+    badge: c.badge ?? null,
+    thumbnailGrad: c.thumbnailGrad,
+    thumbnailIcon: c.thumbnailIcon,
+    admissionOpen: c.admissionOpen,
+  };
+}
+
 function CourseCard({ course }: { course: typeof ALL_COURSES[0] }) {
   return (
     <Card className="card-hover glass border-white/10 h-full flex flex-col overflow-hidden">
@@ -183,12 +214,26 @@ function CourseCard({ course }: { course: typeof ALL_COURSES[0] }) {
 export default function CoursesPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [courses, setCourses] = useState(ALL_COURSES.map(normaliseCourse));
+  const [loading, setLoading] = useState(true);
 
-  const filtered = useMemo(() => ALL_COURSES.filter(
+  useEffect(() => {
+    fetch(`${BASE}/api/website/courses`)
+      .then((r) => r.ok ? r.json() : Promise.reject())
+      .then((data: CourseItem[]) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCourses(data.map(normaliseCourse));
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = useMemo(() => courses.filter(
     (c) =>
       (category === "All" || c.category === category) &&
       c.title.toLowerCase().includes(search.toLowerCase())
-  ), [search, category]);
+  ), [search, category, courses]);
 
   return (
     <PublicLayout>
@@ -204,7 +249,9 @@ export default function CoursesPage() {
             Browse Our <span className="gradient-text">Top Courses</span>
           </h1>
           <p className="text-muted-foreground text-lg">
-            {ALL_COURSES.length} industry-focused tracks designed to take you from beginner to job-ready professional.
+            {loading
+              ? "Loading courses…"
+              : `${courses.length} industry-focused tracks designed to take you from beginner to job-ready professional.`}
           </p>
         </div>
       </section>
@@ -241,7 +288,11 @@ export default function CoursesPage() {
 
       {/* Grid */}
       <section className="max-w-7xl mx-auto px-6 pb-24">
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="flex justify-center py-24">
+            <Loader2 className="w-8 h-8 animate-spin text-primary/50" />
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <Search className="w-10 h-10 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground">No courses match your search.</p>

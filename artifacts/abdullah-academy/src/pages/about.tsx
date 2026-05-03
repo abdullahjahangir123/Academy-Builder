@@ -1,9 +1,12 @@
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { GraduationCap, Target, Users, Star, Zap, Shield, BookOpen, Award, TrendingUp, Heart } from "lucide-react";
 import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import PublicLayout from "@/components/layout/PublicLayout";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const values = [
   {
@@ -62,7 +65,44 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
+const DEFAULT_STATS: [string, string][] = [
+  ["500+", "Students Trained"],
+  ["10+", "Courses"],
+  ["95%", "Job Placement"],
+  ["15+", "Expert Teachers"],
+];
+
+const DEFAULT_HERO = {
+  tagline: "About AI Academy",
+  heading: "Education Reimagined",
+  subheading: "We are a modern, AI-powered learning institute built for the next generation of tech professionals. Everything we do — from curriculum design to live classes — is built around your success.",
+};
+
 export default function AboutPage() {
+  const [hero, setHero] = useState(DEFAULT_HERO);
+  const [stats, setStats] = useState<[string, string][]>(DEFAULT_STATS);
+
+  useEffect(() => {
+    fetch(`${BASE}/api/website/content/about`)
+      .then((r) => r.ok ? r.json() : Promise.reject())
+      .then((data) => {
+        if (data?.value) {
+          const v = data.value;
+          if (v.tagline || v.heading || v.subheading) {
+            setHero({
+              tagline: v.tagline || DEFAULT_HERO.tagline,
+              heading: v.heading || DEFAULT_HERO.heading,
+              subheading: v.subheading || DEFAULT_HERO.subheading,
+            });
+          }
+          if (Array.isArray(v.stats) && v.stats.length > 0) {
+            setStats(v.stats.map((s: { value: string; label: string }) => [s.value, s.label] as [string, string]));
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <PublicLayout>
       {/* Hero */}
@@ -73,13 +113,17 @@ export default function AboutPage() {
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-semibold mb-6 uppercase tracking-widest">
               <GraduationCap className="w-3.5 h-3.5" />
-              About AI Academy
+              {hero.tagline}
             </div>
             <h1 className="text-5xl lg:text-7xl font-black leading-tight mb-6">
-              Education <span className="gradient-text">Reimagined</span>
+              {hero.heading.includes("Reimagined") ? (
+                <>Education <span className="gradient-text">Reimagined</span></>
+              ) : (
+                <span className="gradient-text">{hero.heading}</span>
+              )}
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-8">
-              We are a modern, AI-powered learning institute built for the next generation of tech professionals. Everything we do — from curriculum design to live classes — is built around your success.
+              {hero.subheading}
             </p>
             <div className="flex gap-3 justify-center flex-wrap">
               <Button asChild size="lg"><Link href="/courses">Explore Courses</Link></Button>
@@ -92,7 +136,7 @@ export default function AboutPage() {
       {/* Stats bar */}
       <section className="border-y border-white/8 bg-white/2 py-10 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          {[["500+", "Students Trained"], ["10+", "Courses"], ["95%", "Job Placement"], ["15+", "Expert Teachers"]].map(([num, label]) => (
+          {stats.map(([num, label]) => (
             <div key={label} className="text-center">
               <p className="text-3xl font-black text-primary">{num}</p>
               <p className="text-sm text-muted-foreground mt-1">{label}</p>

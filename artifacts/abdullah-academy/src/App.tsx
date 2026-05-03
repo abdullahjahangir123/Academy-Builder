@@ -22,6 +22,11 @@ import AdminLeaderboard from "@/pages/admin/leaderboard";
 import AdminAuditLogs from "@/pages/admin/audit-logs";
 import InstituteSettings from "@/pages/admin/institute-settings";
 import AdminInquiries from "@/pages/admin/inquiries";
+import WebsiteCMSDashboard from "@/pages/admin/website/index";
+import WebsiteCoursesAdmin from "@/pages/admin/website/courses";
+import HomepageEditor from "@/pages/admin/website/homepage";
+import AboutEditor from "@/pages/admin/website/about";
+import ThemeEditor from "@/pages/admin/website/theme";
 
 import RoomAdminDashboard from "@/pages/room-admin/dashboard";
 import RoomAdminCourses from "@/pages/room-admin/courses";
@@ -131,6 +136,21 @@ function AppRoutes() {
       </Route>
       <Route path="/admin/inquiries">
         <ProtectedRoute allowedRoles={["super_admin"]}><AdminInquiries /></ProtectedRoute>
+      </Route>
+      <Route path="/admin/website/courses">
+        <ProtectedRoute allowedRoles={["super_admin"]}><WebsiteCoursesAdmin /></ProtectedRoute>
+      </Route>
+      <Route path="/admin/website/homepage">
+        <ProtectedRoute allowedRoles={["super_admin"]}><HomepageEditor /></ProtectedRoute>
+      </Route>
+      <Route path="/admin/website/about">
+        <ProtectedRoute allowedRoles={["super_admin"]}><AboutEditor /></ProtectedRoute>
+      </Route>
+      <Route path="/admin/website/theme">
+        <ProtectedRoute allowedRoles={["super_admin"]}><ThemeEditor /></ProtectedRoute>
+      </Route>
+      <Route path="/admin/website">
+        <ProtectedRoute allowedRoles={["super_admin"]}><WebsiteCMSDashboard /></ProtectedRoute>
       </Route>
 
       {/* ── Room admin ── */}
