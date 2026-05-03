@@ -56,7 +56,7 @@ router.post("/courses", authenticate, requireRole("super_admin", "room_admin"), 
 });
 
 router.get("/courses/:courseId", authenticate, async (req: AuthRequest, res) => {
-  const courseId = parseInt(req.params.courseId);
+  const courseId = parseInt(Array.isArray(req.params.courseId) ? req.params.courseId[0] : req.params.courseId);
   const [course] = await db.select().from(coursesTable).where(eq(coursesTable.id, courseId)).limit(1);
   if (!course) { res.status(404).json({ error: "Course not found" }); return; }
 
@@ -76,7 +76,7 @@ router.get("/courses/:courseId", authenticate, async (req: AuthRequest, res) => 
     ? (await db.select().from(enrollmentsTable).where(and(eq(enrollmentsTable.courseId, courseId), eq(enrollmentsTable.studentId, req.userId), eq(enrollmentsTable.status, "active"))).limit(1))[0]?.enrolledAt ?? null
     : null;
 
-  const formattedLessons = lessons.map((lesson, idx) => {
+  const formattedLessons = lessons.map((lesson) => {
     let isUnlocked = true;
     if (course.dripEnabled && enrolledAt && lesson.dripAfterDays) {
       const unlockDate = new Date(enrolledAt.getTime() + lesson.dripAfterDays * 86400000);
@@ -124,7 +124,7 @@ router.get("/courses/:courseId", authenticate, async (req: AuthRequest, res) => 
 });
 
 router.put("/courses/:courseId", authenticate, requireRole("super_admin", "room_admin"), async (req: AuthRequest, res) => {
-  const courseId = parseInt(req.params.courseId);
+  const courseId = parseInt(Array.isArray(req.params.courseId) ? req.params.courseId[0] : req.params.courseId);
   const { title, description, thumbnailUrl, status, dripEnabled, dripIntervalDays, price } = req.body;
   const [course] = await db.update(coursesTable).set({
     title, description, thumbnailUrl, status, dripEnabled: Boolean(dripEnabled),
@@ -136,8 +136,8 @@ router.put("/courses/:courseId", authenticate, requireRole("super_admin", "room_
   res.json(await formatCourse(course));
 });
 
-router.delete("/courses/:courseId", authenticate, requireRole("super_admin", "room_admin"), async (req, res) => {
-  const courseId = parseInt(req.params.courseId);
+router.delete("/courses/:courseId", authenticate, requireRole("super_admin", "room_admin"), async (req: AuthRequest, res) => {
+  const courseId = parseInt(Array.isArray(req.params.courseId) ? req.params.courseId[0] : req.params.courseId);
   await db.delete(coursesTable).where(eq(coursesTable.id, courseId));
   res.status(204).send();
 });

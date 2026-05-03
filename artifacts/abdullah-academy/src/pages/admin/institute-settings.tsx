@@ -1,0 +1,9 @@
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/layout/AppShell";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+export default function InstituteSettings(){const {token}=useAuth();const [phone,setPhone]=useState("");const [email,setEmail]=useState("");const [address,setAddress]=useState("");const [hours,setHours]=useState("");const [mapEmbed,setMapEmbed]=useState("");useEffect(()=>{fetch(`${BASE}/api/institute-info`).then(r=>r.json()).then(d=>{if(d){setPhone(d.phone??"");setEmail(d.email??"");setAddress(d.address??"");setHours(d.hours??"");setMapEmbed(d.mapEmbed??"");}})},[]);const save=async()=>{await fetch(`${BASE}/api/admin/institute-info`,{method:"PUT",headers:{"Content-Type":"application/json",Authorization:`Bearer ${token}`},body:JSON.stringify({phone,email,address,hours,mapEmbed})});};return <AppShell title="Institute Settings" subtitle="Edit public contact and chatbot data"><div className="p-6 max-w-3xl space-y-4"><Card><CardContent className="p-6 space-y-4"><Input value={phone} onChange={(e)=>setPhone(e.target.value)} placeholder="Phone" /><Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="Email" /><Input value={address} onChange={(e)=>setAddress(e.target.value)} placeholder="Address" /><Input value={hours} onChange={(e)=>setHours(e.target.value)} placeholder="Hours" /><Textarea value={mapEmbed} onChange={(e)=>setMapEmbed(e.target.value)} placeholder="Map embed" /><Button onClick={save}>Save</Button></CardContent></Card></div></AppShell>;}

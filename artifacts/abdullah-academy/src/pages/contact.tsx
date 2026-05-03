@@ -1,0 +1,7 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+export default function ContactPage(){const [name,setName]=useState("");const [email,setEmail]=useState("");const [message,setMessage]=useState("");const submit=async(e:React.FormEvent)=>{e.preventDefault();await fetch(`${BASE}/api/contact`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,email,message})});setName("");setEmail("");setMessage("");};return <div className="max-w-6xl mx-auto px-6 py-10 grid lg:grid-cols-2 gap-8"><Card><CardContent className="p-6"><h1 className="text-3xl font-black mb-4">Contact Us</h1><form onSubmit={submit} className="space-y-4"><Input placeholder="Name" value={name} onChange={(e)=>setName(e.target.value)} /><Input placeholder="Email" value={email} onChange={(e)=>setEmail(e.target.value)} /><Textarea placeholder="Message" value={message} onChange={(e)=>setMessage(e.target.value)} /><Button type="submit">Send Message</Button></form></CardContent></Card><Card><CardContent className="p-6 space-y-3"><h2 className="text-2xl font-black">Visit AI Academy</h2><p className="text-muted-foreground">Main Campus, Lahore</p><p className="text-muted-foreground">Phone: +92 300 0000000</p><p className="text-muted-foreground">Email: info@aiacademy.com</p></CardContent></Card></div>;}

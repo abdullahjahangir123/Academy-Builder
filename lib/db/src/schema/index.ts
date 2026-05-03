@@ -12,3 +12,5 @@ export * from "./ratings";
 export * from "./polls";
 export * from "./audit-logs";
 export * from "./daily-check-ins";
+export * from "./institute-info";
+export * from "./inquiries";

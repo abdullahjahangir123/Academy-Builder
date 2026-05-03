@@ -17,6 +17,8 @@ import announcementsRouter from "./announcements.js";
 import ratingsRouter from "./ratings.js";
 import pollsRouter from "./polls.js";
 import auditLogsRouter from "./audit-logs.js";
+import chatbotRouter from "./chatbot.js";
+import instituteRouter from "./institute.js";
 
 const router: IRouter = Router();
 
@@ -38,5 +40,7 @@ router.use(announcementsRouter);
 router.use(ratingsRouter);
 router.use(pollsRouter);
 router.use(auditLogsRouter);
+router.use(chatbotRouter);
+router.use(instituteRouter);
 
 export default router;
